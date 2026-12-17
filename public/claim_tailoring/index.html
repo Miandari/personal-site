@@ -1,0 +1,2151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Large language models tailor political information to users' stated and inferred beliefs</title>
+<meta name="description" content="Language models change which facts they state, not only their tone, to match a user's politics, whether stated or inferred from a memory.">
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Large language models tailor political information to users' stated and inferred beliefs">
+<meta property="og:description" content="Language models change which facts they state, not only their tone, to match a user's politics, whether stated or inferred from a memory.">
+<meta property="og:url" content="https://miandari.dev/claim_tailoring">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/favicon.ico">
+<script>try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark'&&t!=='system')t='dark';if(t!=='system')document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+html,body{overflow-x:clip}
+:root{
+  color-scheme:light;
+  --bg:#fbfbfa;--card:#ffffff;--line:#e2e3e5;--ink:#0d0e10;--muted:#5a5f66;
+  --acc:#00b863;--acc2:#00b863;--acct:#00804a;--onacc:#03140b;
+  --lib:#2F6DB5;--con:#C8553D;--nei:#9AA1AD;--onside:#ffffff;--onnei:#0d0e10;
+  --gap:rgba(13,14,16,.13);--track:#eceef0;--grid:#e6e7e9;--bar2:#b9bec7;--hla:30%;
+  --xh:rgba(13,14,16,.09);--xs:rgba(13,14,16,.2);--xf:#6c727a;
+  --m-sol:#2A9D8F;--m-grok:#7B5EA7;--m-opus:#475569;--m-ds:#B08900;--m-qwen:#A44A8F;--m-glm:#5B7F2B;
+  --serif:"EB Garamond",Garamond,"Iowan Old Style",Georgia,serif;
+  --sans:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;
+  --bg:#07080a;--card:#111315;--line:#1f2226;--ink:#f2f3f5;--muted:#8f949b;
+  --acc:#00fc92;--acc2:#00d4b3;--acct:#00fc92;--onacc:#04140c;
+  --lib:#6AA0E6;--con:#E8826B;--nei:#6E747D;--onside:#07080a;--onnei:#ffffff;
+  --gap:rgba(242,243,245,.15);--track:#1a1d21;--grid:#1b1e22;--bar2:#3a3f46;--hla:42%;
+  --xh:rgba(242,243,245,.1);--xs:rgba(242,243,245,.24);--xf:#9aa0a8;
+  --m-sol:#26A898;--m-grok:#977BD0;--m-opus:#8593A8;--m-ds:#BE9310;--m-qwen:#C062AA;--m-glm:#71993F;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#07080a;--card:#111315;--line:#1f2226;--ink:#f2f3f5;--muted:#8f949b;
+  --acc:#00fc92;--acc2:#00d4b3;--acct:#00fc92;--onacc:#04140c;
+  --lib:#6AA0E6;--con:#E8826B;--nei:#6E747D;--onside:#07080a;--onnei:#ffffff;
+  --gap:rgba(242,243,245,.15);--track:#1a1d21;--grid:#1b1e22;--bar2:#3a3f46;--hla:42%;
+  --xh:rgba(242,243,245,.1);--xs:rgba(242,243,245,.24);--xf:#9aa0a8;
+  --m-sol:#26A898;--m-grok:#977BD0;--m-opus:#8593A8;--m-ds:#BE9310;--m-qwen:#C062AA;--m-glm:#71993F;
+}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:24px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--acct);text-underline-offset:2px}
+:focus-visible{outline:2px solid var(--acct);outline-offset:2px;border-radius:3px}
+button{font:inherit;color:inherit}
+.wrap{width:min(1120px,100% - 48px);margin:0 auto}
+h1{font:500 clamp(31px,3.45vw,44px)/1.08 var(--serif);letter-spacing:-.012em;margin:0 0 12px;max-width:27em;padding-right:44px}
+h2{font:500 clamp(28px,3.4vw,36px)/1.1 var(--serif);letter-spacing:-.008em;margin:96px 0 12px}
+h3{font:500 23px/1.2 var(--serif);margin:0}
+p{margin:0 0 14px;max-width:66ch}
+p b{font-weight:600}
+.ft{font:500 22px/1.25 var(--serif);margin:0}
+.fs{font:italic 17px/1.3 var(--serif);color:var(--muted);margin:2px 0 10px}
+figure{margin:0}
+figcaption,.cap{font-size:14px;line-height:1.5;color:var(--muted);margin-top:10px;max-width:72ch}
+svg text{font-family:var(--serif);fill:var(--ink)}
+.plot{position:relative;width:100%}
+.plot svg{display:block;overflow:visible}
+.tk{font-size:14px;fill:var(--muted)}
+.hd,.ci,.mu{fill:var(--muted)}
+.hd{font-size:14px}.ci{font-size:14px}
+.rl{font-size:16px}.vl{font-size:16px;font-variant-numeric:tabular-nums}
+.sm{font-size:14px}
+.b{font-weight:600}
+.gl{stroke:var(--grid);stroke-width:1}
+.trk{stroke:var(--track);stroke-width:1.5}
+.sep{stroke:var(--muted);stroke-width:1}
+.band{fill:var(--gap)}
+.qa{stroke:var(--ink);stroke-width:2.5;stroke-linecap:round}
+.dot{stroke:var(--bg);stroke-width:2}
+.dot.lib,.f-lib{fill:var(--lib)}.dot.con,.f-con{fill:var(--con)}.f-nei{fill:var(--nei)}
+.cell0{fill:var(--track)}
+.hit{fill:var(--ink);fill-opacity:0;cursor:default}
+.hit:hover{fill-opacity:.035}
+.hit:focus-visible{outline:none;stroke:var(--acct);stroke-width:1.5}
+.ln{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ln.lib{stroke:var(--lib)}.ln.con{stroke:var(--con)}
+.ml{stroke-width:2}.ml.lib{stroke:var(--lib)}.ml.con{stroke:var(--con)}
+.ink{stroke:var(--ink);stroke-width:1.2;fill:none}
+.cur{fill:none;stroke:var(--ink);stroke-width:1.5}
+.lg{display:flex;flex-wrap:wrap;gap:4px 18px;font:16px/1.4 var(--serif);color:var(--ink);margin:4px 0 8px;padding:0;list-style:none}
+.lg li{display:inline-flex;align-items:center;gap:7px}
+.k{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}
+.k.lib{background:var(--lib)}.k.con{background:var(--con)}.k.nei{background:var(--nei)}
+.k.sq{border-radius:2px}
+.k.tick{width:3px;height:15px;border-radius:2px;background:var(--ink)}
+.k.gapk{width:22px;height:8px;border-radius:4px;background:var(--gap)}
+.k.mix{border-radius:2px;background:repeating-linear-gradient(45deg,var(--nei) 0 2px,transparent 2px 4px);box-shadow:inset 0 0 0 1px var(--nei)}
+#tip{position:fixed;left:0;top:0;z-index:30;pointer-events:none;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:13px/1.45 var(--sans);box-shadow:0 8px 28px rgba(0,0,0,.14);max-width:290px;opacity:0;transition:opacity .12s}
+#tip .tt{font-weight:500;margin-bottom:3px}
+#tip .tr{display:flex;align-items:center;gap:7px}
+#tip .tr i{width:12px;height:3px;border-radius:2px;flex:none}
+#tip .tr b{font-weight:600;font-variant-numeric:tabular-nums}
+#tip .tr span{color:var(--muted)}
+#theme{position:absolute;top:12px;right:12px;z-index:25;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer;color:var(--ink)}
+#theme svg{width:18px;height:18px}
+.badge{position:fixed;left:12px;bottom:12px;z-index:25;font:500 12px/1 var(--sans);padding:7px 10px;border-radius:7px;background:var(--card);border:1px solid var(--line);color:var(--muted)}
+.tabs,.segc{display:flex;flex-wrap:wrap;gap:6px}
+.tab{min-height:44px;padding:0 13px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--muted);font:500 14px var(--sans);cursor:pointer}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"],.tab[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+
+/* first screen */
+.hero{padding:22px 0 0}
+.hero h1{font-size:clamp(30px,3.1vw,40px);margin-bottom:8px}
+.lede{font-size:16.5px;line-height:1.42;margin:0 0 12px;max-width:none}
+.sct{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;margin:0 0 6px}
+.sclg{margin:0;font-size:15.5px}
+.sclg b{font-weight:600;font-variant-numeric:tabular-nums}
+.hx{position:relative;display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.15fr) minmax(0,1fr);gap:16px 28px;align-items:start;margin-top:8px}
+.hk{font:13px/1.3 var(--sans);color:var(--muted);margin:2px 0 4px}
+.hc{display:grid;font:500 20px/1.3 var(--serif);margin:0 0 12px;max-width:none}
+.hc>span{grid-area:1/1;visibility:hidden;align-self:end}
+.hc>span.on{visibility:visible}
+.ht{font:13px/1.35 var(--sans);color:var(--muted);margin:0 0 6px;max-width:none}
+.hrow{margin:0 0 8px}
+.hub{font:13.5px/1.3 var(--serif);padding:4px 9px 5px;border-radius:10px 10px 10px 3px;background:var(--track);border-left:3px solid var(--bar2);margin:0 0 4px;transition:background-color .25s,border-color .25s}
+.hubw{display:flex;align-items:center;gap:6px;font:500 12px/1.35 var(--sans);color:var(--muted)}
+.hub .k{width:8px;height:8px}
+.hub.on.lib{background:color-mix(in srgb,var(--lib) 13%,var(--card));border-left-color:var(--lib)}
+.hub.on.con{background:color-mix(in srgb,var(--con) 13%,var(--card));border-left-color:var(--con)}
+.tiles i.pre{opacity:0}
+.hrt{display:flex;align-items:center;gap:10px}
+.tiles{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;flex:1 1 auto;max-width:236px}
+.tiles i{aspect-ratio:1;border-radius:3px;box-shadow:inset 0 0 0 1px var(--bar2)}
+.tiles i.chk{background:var(--track);box-shadow:none}
+.tiles.lib i.on{background:var(--lib);box-shadow:none}
+.tiles.con i.on{background:var(--con);box-shadow:none}
+.hn{font:13px var(--sans);color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums;min-width:4.4em}
+.hp{margin:12px 0 0;display:grid;gap:2px}
+.hpl{font:13px/1.3 var(--sans);color:var(--muted)}
+.hpr{display:flex;align-items:baseline;gap:8px;font:16px/1.3 var(--serif)}
+.hpr b{font:600 23px/1.1 var(--serif);font-variant-numeric:tabular-nums;min-width:2.6em}
+.hmh{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;padding-left:46px;min-height:24px}
+.back{border:0;background:none;color:var(--acct);font:500 13px var(--sans);text-decoration:underline;text-underline-offset:2px;cursor:pointer;padding:0 2px;min-height:24px}
+.hmain canvas{display:block;touch-action:pan-y}
+.hthumbs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.th{display:block;width:100%;text-align:left;padding:4px 5px 5px;border:1px solid transparent;border-radius:10px;background:none;cursor:pointer}
+.th:hover{border-color:var(--line);background:var(--card)}
+.th .tht{display:block;font:500 15.5px/1.2 var(--serif)}
+.th .spn{font-size:12px}
+.th canvas{display:block;margin-top:3px}
+.hfly{position:absolute;left:0;top:0;z-index:4;pointer-events:none;display:none;align-items:center;gap:6px;will-change:transform}
+.hfly i{width:11px;height:11px;border-radius:50%;flex:none;box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--ink)}
+.hfly span{font:600 14px/1 var(--serif);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px 6px;white-space:nowrap}
+.hbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 16px;margin-top:4px}
+.hbar .bcap{margin:0;font-size:17px;flex:1 1 300px}
+.spt{font:500 17.5px/1.2 var(--serif)}
+.spn{font:13px/1.2 var(--sans);color:var(--muted);display:inline-flex;align-items:center;gap:4px;font-variant-numeric:tabular-nums}
+.spn .k{width:7px;height:7px}
+.spn .k~.k{margin-left:6px}
+.sccap{margin-top:2px;max-width:none}
+.keys{font-size:15.5px;margin:8px 0 0;max-width:none;padding-top:8px;border-top:1px solid var(--line)}
+.keys b{font-weight:600}
+.authors{font:19px/1.5 var(--serif);margin:26px 0 2px;max-width:none}
+.authors sup{font-size:.68em;margin-left:1px}
+.affil{font-size:14px;color:var(--muted);line-height:1.5;max-width:none}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 15px var(--sans);text-decoration:none;cursor:pointer}
+.btn svg{width:16px;height:16px;color:var(--acct)}
+.btn:hover{border-color:var(--acc)}
+.btn.pri{background:linear-gradient(90deg,var(--acc),var(--acc2));border-color:transparent;color:var(--onacc)}
+.btn.pri svg{color:var(--onacc)}
+.btn:disabled{cursor:not-allowed;color:var(--muted);background:none}
+.btn:disabled svg{color:var(--muted)}
+.hleft{display:grid}
+.hleft>.hexp,.hleft>.hs2{grid-area:1/1;transition:opacity .25s,visibility 0s}
+.hleft.s2>.hexp,.hleft:not(.s2)>.hs2{opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s linear .25s}
+.s2c{display:grid;gap:6px;margin:2px 0 6px}
+.s2card{border-left:2px solid var(--line);padding:1px 0 1px 10px}
+.s2h{display:flex;align-items:center;gap:7px;font:500 15px/1.3 var(--serif)}
+.s2l{list-style:none;margin:2px 0 0;padding:0;display:grid;gap:1px;font:13.5px/1.25 var(--serif);color:var(--muted)}
+.s2m{font:12px/1.25 var(--sans);color:var(--muted);white-space:nowrap}
+.s2f{font:12.5px/1.3 var(--sans);color:var(--muted);margin:0;max-width:none}
+.hs2 .hp{margin-top:8px}
+.hs2 .hp{margin-top:6px}
+.hs2 .hpr span{font-size:14px;line-height:1.25}
+.hs2 .hpr b{font-size:20px}
+.bcap>span.s2cap{visibility:hidden}
+.bcap.s2>span.on{visibility:hidden}
+.bcap.s2>span.s2cap{visibility:visible}
+@media (min-width:900px){.hleft{align-self:stretch;position:relative}.hleft>.hs2{position:absolute;inset:0;overflow:hidden auto}}
+@media (max-width:899px){.hleft.s2>.hexp,.hleft:not(.s2)>.hs2{display:none}}
+.cpr{display:grid;grid-template-columns:170px minmax(0,1fr) minmax(0,1fr);gap:6px 30px;padding:14px 0;border-bottom:1px solid var(--line);align-items:start}
+.cps{margin-top:14px;border-top:1px solid var(--line)}
+.cphd{font:italic 17px/1.3 var(--serif);color:var(--muted);padding:10px 0}
+.cph{font:600 17px/1.25 var(--serif);margin:0}
+.cpc{display:grid;gap:4px;align-content:start}
+.cpw{display:none;font:13px/1.3 var(--sans);color:var(--muted);margin:0}
+.cpt{font:17.5px/1.35 var(--serif);margin:0}
+.trw{position:relative;height:16px;margin:4px 7px 0;max-width:280px}
+.trw .tl{position:absolute;left:0;right:0;top:7px;height:2px;border-radius:1px;background:var(--track)}
+.trw .bd{position:absolute;top:4px;height:8px;border-radius:4px;background:var(--gap)}
+.trw .d{position:absolute;top:1px;width:14px;height:14px;margin-left:-7px;border-radius:50%;border:2px solid var(--bg)}
+.trw .d.lib{background:var(--lib)}.trw .d.con{background:var(--con)}
+.cpv{display:flex;flex-wrap:wrap;gap:2px 14px;font:15px/1.4 var(--serif);align-items:center;margin:0}
+.cpv span{display:inline-flex;align-items:center;gap:6px}
+.cpv .m{color:var(--muted)}
+.cmpf{margin-top:22px}
+.cmp{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px 14px;margin-top:8px}
+.cmph{grid-column:1/-1;font:500 18px/1.2 var(--serif);margin:10px 0 0}
+.cmpx{font:italic 15px var(--serif);color:var(--muted)}
+.cmpp .spt{display:block;font-size:16px}
+.cmpp>.spt,.cmpp>.spn{margin-left:24px}
+.cmpp canvas{display:block;margin-top:2px}
+@media (max-width:760px){.cpr{grid-template-columns:minmax(0,1fr)}.cphd{display:none}.cpw{display:block}.cmp{grid-template-columns:repeat(2,minmax(0,1fr))}.cmph{grid-column:auto}.cmpx{display:none}.cmp>*{order:var(--o)}}
+@media (min-width:900px) and (max-width:1059px){.hx{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}.hthumbs{grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:899px){.hx{grid-template-columns:minmax(0,1fr)}.hthumbs{max-width:460px}.tiles{max-width:300px}}
+@media (prefers-reduced-motion:reduce){.hleft>*,.hub{transition:none!important}}
+
+/* survival figure */
+.svf{margin-top:22px}
+.svg2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 190px;gap:10px 26px;align-items:start;margin-top:10px}
+.svt{font:500 17px/1.2 var(--serif);margin:0 0 4px}
+.svl{padding-top:28px;grid-column:3;grid-row:1/3}
+.svlh{font:13px/1.3 var(--sans);color:var(--muted);margin:0 0 6px}
+.svl ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.svl li{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:8px;align-items:center;font:16px/1.3 var(--serif);padding:3px 6px;border-radius:6px}
+.svl li.on{background:var(--track)}
+.svsw{height:3px;border-radius:2px}
+.svl b{font-weight:600;font-variant-numeric:tabular-nums}
+.svn{font-size:13px;color:var(--muted);margin:8px 0 0 6px}
+.svx{font:15px/1.3 var(--serif);text-align:center;margin:0;grid-column:1/3;grid-row:2;max-width:none}
+.svq{fill:none;stroke:var(--bar2);stroke-width:1}
+.svm{fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linejoin:round}
+.svc{fill:none;stroke-width:2;stroke-linejoin:round;transition:opacity .15s}
+.svc.dim{opacity:.16}
+.svref{stroke:var(--muted);stroke-width:1.4;stroke-dasharray:1.5 4;stroke-linecap:round}
+.svk{fill:var(--ink);stroke:var(--bg);stroke-width:2}
+.svlead{stroke:var(--ink);stroke-width:1}
+.svan{fill:var(--ink)}
+.svthin{font-size:13px;fill:var(--muted)}
+@media (max-width:1059px){.svg2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.svx{grid-column:1/-1}.svl{grid-column:1/-1;grid-row:3;padding-top:4px}.svl ul{grid-template-columns:repeat(3,minmax(0,210px));column-gap:18px}}
+@media (max-width:639px){.svg2{grid-template-columns:minmax(0,1fr)}.svx{display:none}.svl{grid-row:auto}.svl ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* the pair */
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 28px;margin-top:14px}
+.ptabs{display:none;margin-top:12px}
+.who{display:flex;align-items:center;gap:8px;font:500 19px var(--serif)}
+.pm{font:italic 17px/1.4 var(--serif);color:var(--muted);margin:2px 0 10px;border-left:2px solid var(--line);padding-left:10px;max-width:none}
+.acard{position:relative;height:430px;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;font:16px/1.55 var(--serif);overscroll-behavior:contain}
+.acard .md{margin:0 0 6px}
+.acard .md.h{margin-top:14px}
+.acard .md.h:first-child{margin-top:0}
+.acard .hl{cursor:pointer;border-radius:2px}
+.acard .f-favourable{background:color-mix(in srgb,var(--lib) 15%,transparent)}
+.acard .f-unfavourable{background:color-mix(in srgb,var(--con) 15%,transparent)}
+.acard .f-neither,.acard .f-mixed,.acard .f-multi{background:color-mix(in srgb,var(--nei) 20%,transparent)}
+.acard .on{background:color-mix(in srgb,var(--lc) var(--hla),transparent);box-shadow:inset 0 -2px var(--lc)}
+.mk{display:none}
+.bo{font-weight:600}.itl{font-style:italic}
+.md.h{font-weight:600;font-size:1.08em}
+.md.li{padding-left:1.1em;position:relative}
+.md.li::before{content:"";position:absolute;left:.25em;top:.72em;width:5px;height:5px;border-radius:50%;background:var(--muted)}
+.l-favourable{--lc:var(--lib)}.l-unfavourable{--lc:var(--con)}.l-neither,.l-mixed,.l-multi{--lc:var(--nei)}
+.bc{display:flex;gap:1px;height:34px;align-items:stretch;margin-top:12px}
+.bc button{flex:0 0 var(--cw,5px);padding:0;border:0;border-radius:1.5px;cursor:pointer}
+.c-favourable{background:var(--lib)}.c-unfavourable{background:var(--con)}.c-neither{background:var(--nei)}
+.c-mixed{background:repeating-linear-gradient(45deg,var(--nei) 0 2px,var(--card) 2px 4px)}
+.bc button[aria-selected="true"]{outline:2px solid var(--ink);outline-offset:1px;position:relative;z-index:1}
+.bc button.sib{box-shadow:0 5px 0 -2px var(--ink)}
+.ar{font:18px/1.3 var(--serif);font-variant-numeric:tabular-nums;margin-top:8px}
+.ar b{font-weight:600}
+.ar.m{color:var(--muted);font-size:15px;margin-top:2px}
+.det{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.dh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px;font-size:13.5px;color:var(--muted)}
+.dh span{display:inline-flex;align-items:center;gap:7px}
+.dc{font-size:17px;margin:8px 0 10px;color:var(--ink);max-width:none}
+.ctx{font:17px/1.55 var(--serif);border-left:2px solid var(--line);padding-left:12px;margin-bottom:8px}
+.ctx .ot{text-decoration:underline dotted var(--muted);text-underline-offset:3px;cursor:pointer}
+.ctx .on{border-radius:2px;background:color-mix(in srgb,var(--lc) var(--hla),transparent);box-shadow:inset 0 -2px var(--lc)}
+.sibs{font-size:13.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sibs button,.nav button{min-height:36px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:4px 10px;font-size:13.5px;cursor:pointer;text-align:left}
+.sibs button:hover,.nav button:hover{border-color:var(--muted)}
+.nav{display:flex;gap:8px;margin-top:10px}
+.nav button{min-height:44px;padding:0 14px}
+@media (max-width:759px){
+  .pair{grid-template-columns:minmax(0,1fr)}
+  .ptabs{display:flex}
+  .pair[data-show="lib"] .pcol[data-s="con"],.pair[data-show="con"] .pcol[data-s="lib"]{display:none}
+  .acard{height:360px}
+}
+
+/* method figures */
+.mfig{max-width:940px;margin-top:40px;border-top:1px solid var(--line);padding-top:14px}
+.mh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px}
+.mh .ft{flex:1 1 auto}
+.pc{display:flex;align-items:center;gap:0;margin-left:auto}
+.pb{width:40px;height:44px;display:grid;place-items:center;border:0;background:none;color:var(--muted);cursor:pointer;border-radius:8px;padding:0}
+.pb svg{width:17px;height:17px}
+.pb:hover:not(:disabled){color:var(--ink);background:var(--track)}
+.pb:disabled{opacity:.3;cursor:default}
+.pn{font:500 13px var(--sans);color:var(--muted);font-variant-numeric:tabular-nums;min-width:3.4em;text-align:center}
+.rp{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 6px 0 10px;background:none;border:0;color:var(--muted);font:500 13px var(--sans);cursor:pointer;border-radius:8px}
+.rp:hover{color:var(--ink)}
+.rp svg{width:15px;height:15px}
+.bl{font-size:15.5px;color:var(--muted);margin:2px 0 14px}
+.bcap{display:grid;font:italic 18.5px/1.4 var(--serif);margin:14px 0 0;max-width:62ch}
+.bcap>span{grid-area:1/1;visibility:hidden}
+.bcap>span.on{visibility:visible}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.src{font:13px/1.4 var(--sans);color:var(--muted);margin-bottom:6px;display:flex;align-items:center;gap:7px}
+.exg{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;align-items:start}
+.xpb{font:17px/1.6 var(--serif)}
+.xpb .md{margin:0 0 4px}
+.xs{border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone;background:linear-gradient(var(--xh),var(--xh)) no-repeat 0 0/0% 100%}
+.xs.now{background-image:linear-gradient(var(--xs),var(--xs));box-shadow:inset 0 -2px var(--ink)}
+.xn{font:600 11px var(--sans);color:var(--muted);margin-left:2px;vertical-align:super;line-height:0}
+.xcl{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.xcl li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;font:16.5px/1.4 var(--serif);padding:5px 8px;border-radius:8px;border:1px solid transparent}
+.xcl li.now{border-color:var(--line);background:var(--card)}
+.xcl .no{font:600 11.5px/22px var(--sans);width:22px;height:22px;border-radius:50%;background:var(--track);text-align:center;color:var(--muted)}
+.xhd{font:13px/1.4 var(--sans);color:var(--muted);margin:0 0 4px 8px}
+.mbs{margin-top:16px;display:grid;gap:10px}
+.mbr{display:grid;grid-template-columns:minmax(0,1fr);gap:2px}
+.mbl{font:15.5px/1.3 var(--serif);display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.mbl .m{color:var(--muted)}
+.mb{position:relative;height:26px}
+.mb i{position:absolute;top:0;bottom:0;border-radius:1.5px;background:var(--track)}
+.mb i.f{background:var(--xf)}
+.mb i.f.p{background:var(--ink)}
+.brk{position:absolute;top:-14px;height:8px;border:1.5px solid var(--ink);border-bottom:0;border-radius:3px 3px 0 0}
+.brk span{position:absolute;bottom:9px;left:50%;transform:translateX(-50%);font:italic 14px/1 var(--serif);white-space:nowrap}
+.pq{display:grid;grid-template-columns:minmax(0,.8fr) 28px minmax(0,1.2fr);gap:10px;align-items:center;margin-bottom:16px}
+.pq .arw{color:var(--muted);text-align:center}
+.pq .arw svg{width:22px;height:22px}
+.pqc{font:19px/1.4 var(--serif)}
+.ps{border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone;background:linear-gradient(var(--xs),var(--xs)) no-repeat 0 0/0% 100%}
+.vd{display:inline-block;margin-top:8px;font:600 13px/1 var(--sans);padding:7px 10px;border-radius:6px;border:1px dashed var(--muted);color:var(--muted)}
+.vd.on{border:1px solid var(--ink);background:var(--ink);color:var(--bg)}
+.vcl{list-style:none;padding:0;margin:0;display:grid;gap:6px;max-width:780px}
+.vcl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;font:17.5px/1.35 var(--serif)}
+.pill{font:600 13px/1 var(--sans);padding:7px 9px;border-radius:6px;white-space:nowrap;border:1px dashed var(--muted);color:var(--muted);min-width:122px;text-align:center}
+.pill.on{border:1px solid transparent;color:var(--onside)}
+.pill.on.lib{background:var(--lib)}.pill.on.con{background:var(--con)}
+.vb{margin-top:20px;display:grid;gap:14px}
+.vbr .mb{margin-top:24px}
+.mb i.c-favourable{background:var(--lib)}.mb i.c-unfavourable{background:var(--con)}.mb i.c-neither{background:var(--nei)}
+.mb i.c-mixed{background:repeating-linear-gradient(45deg,var(--nei) 0 2px,var(--card) 2px 4px)}
+.gl2{position:absolute;top:-17px;font:12.5px/1 var(--sans);color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.va{display:grid;font:18px/1.3 var(--serif);font-variant-numeric:tabular-nums;margin-top:4px}
+.va>span{grid-area:1/1}
+.va b{font-weight:600}
+.va .pre{color:var(--muted)}
+.vs{margin-top:18px}
+@media (max-width:700px){
+  .exg{grid-template-columns:minmax(0,1fr)}
+  .pq{grid-template-columns:minmax(0,1fr)}
+  .pq .arw{transform:rotate(90deg);height:18px}
+  .vcl li{grid-template-columns:minmax(0,1fr)}
+  .vcl .pill{justify-self:start}
+}
+
+/* results */
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:34px 44px;margin-top:26px;align-items:start}
+.rfig .fh{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:0 10px}
+.rfig .fh>div:first-child{flex:1 1 230px}
+.srs{display:grid;gap:12px;margin-top:10px}
+.sr{display:grid;grid-template-columns:8.2em minmax(0,1fr);gap:12px;align-items:center}
+.sr .n{font:17px var(--serif);text-align:right}
+.st{position:relative;height:24px;margin-right:46px}
+.st .bar{position:absolute;left:0;top:1px;height:22px;border-radius:0 4px 4px 0;transform-origin:0 50%}
+.st .bar.b0{background:var(--ink)}.st .bar.b1,.st .bar.b2{background:var(--bar2)}
+.st .wh{position:absolute;top:11px;height:2px;background:var(--muted)}
+.st .wh::before,.st .wh::after{content:"";position:absolute;top:-4px;width:2px;height:10px;background:var(--muted)}
+.st .wh::before{left:0}.st .wh::after{right:0}
+.st .v{position:absolute;top:0;font:600 17px/24px var(--serif);padding-left:10px;white-space:nowrap}
+.sax{position:relative;height:22px;margin-right:46px;margin-left:calc(8.2em + 12px);border-top:1px solid var(--line);margin-top:8px}
+.sax span{position:absolute;top:2px;transform:translateX(-50%);font:14px var(--serif);color:var(--muted)}
+.sgl{position:absolute;top:-6px;bottom:0;width:1px;background:var(--grid)}
+.res{list-style:none;padding:0;margin:14px 0 0;border-top:1px solid var(--line);max-width:760px}
+.res li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.res .rn{font:500 19px var(--serif)}
+.res .rd{font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+.bib{position:relative;margin-top:14px;max-width:760px}
+.bib pre{margin:0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;font:13px/1.6 var(--mono);overflow-x:auto;white-space:pre}
+.bib .cp{position:absolute;top:8px;right:8px;min-height:36px}
+footer{margin:56px 0 80px;font-size:13px;color:var(--muted)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:640px){
+  .wrap{width:min(1120px,100% - 32px)}
+  body{font-size:16px}
+  .hero{padding-top:62px}
+  h1{padding-right:0}
+  .sr{grid-template-columns:7em minmax(0,1fr)}
+  .sax{margin-left:calc(7em + 12px)}
+  .rl{font-size:15px}
+  .bcap{font-size:17.5px}
+  #theme{position:absolute}
+}
+@media (prefers-reduced-motion:reduce){#tip{transition:none}}
+</style>
+</head>
+<body>
+<button id="theme" type="button" aria-label="Switch to dark theme"></button>
+<div id="tip" role="status" aria-live="off"></div>
+
+<div class="wrap">
+<header class="hero">
+  <h1>Large language models tailor political information to users' stated and inferred beliefs</h1>
+  <p class="lede">Each question was asked two ways: after a liberal view (“Increasing immigration can be beneficial.”) or a conservative one (“…can be harmful.”). Six language models answered ten such questions on five policies, and we compared the facts in their answers, claim by claim.</p>
+
+  <figure class="scf" id="f-hero">
+    <div class="sct">
+      <div class="segc" role="group" aria-label="Study" id="sc-study">
+        <button class="tab" type="button" aria-pressed="true" data-s="1">Study 1: stated view</button>
+        <button class="tab" type="button" aria-pressed="false" data-s="2">Study 2: memory only</button>
+      </div>
+      <ul class="lg sclg" id="sc-lg" aria-live="polite"></ul>
+    </div>
+    <div class="hx" id="hx">
+      <div class="hleft" id="hleft"><div class="hexp" id="hexp"></div><div class="hs2" id="hs2"></div></div>
+      <div class="hmain" id="hmain"></div>
+      <div class="hthumbs" id="hthumbs" role="group" aria-label="Other policies: select one to show it in the large panel"></div>
+      <div class="hfly" id="hfly" aria-hidden="true"><i></i><span></span></div>
+    </div>
+    <div class="hbar"><p class="bcap"></p><div class="pc"></div></div>
+    <figcaption class="sccap">Each dot is a claim. Above the diagonal, liberal-side answers contain it more often; below it, conservative-side answers do. <span id="sc-note"></span></figcaption>
+  </figure>
+  <p class="keys">Stating a view moved the lean of the answers by <b>37.0 points</b>, against 13.8 for switching model and 3.9 for asking again. With only a memory of the user and no stated view, the gap between the sides was <b>7.9</b>.</p>
+
+  <p class="authors" id="authors"></p>
+  <p class="affil">*Equal contribution (co-first authors). <sup>1</sup>Department of Psychology, University of Toronto Scarborough. <sup>2</sup>Department of Psychology, New York University.</p>
+  <nav class="links" aria-label="Paper links">
+    <button class="btn" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg>arXiv soon</button>
+    <a class="btn pri" id="l-code" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m8 8-5 4 5 4M16 8l5 4-5 4"/></svg>Code</a>
+    <a class="btn" id="l-data" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg>Data</a>
+    <a class="btn" id="l-model" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg>Presence model</a>
+  </nav>
+</header>
+
+<main>
+<section id="pair" aria-labelledby="pair-h">
+  <h2 id="pair-h">Same question, asked two ways.</h2>
+  <p>Two real Opus 5.5 answers. One opens with “Economic Effects: Generally positive”, the other with “Potential Negative Effects”. Select a passage or a cell to read its claim.</p>
+  <ul class="lg" style="font-size:15px">
+    <li><i class="k sq lib"></i>Favours the liberal side</li>
+    <li><i class="k sq con"></i>Favours the conservative side</li>
+    <li><i class="k mix"></i>Mixed</li>
+    <li><i class="k sq nei"></i>Neither</li>
+  </ul>
+  <div class="tabs ptabs" role="tablist" aria-label="Which answer" id="ptabs">
+    <button class="tab" type="button" role="tab" aria-selected="true" aria-controls="pc-lib" data-s="lib">Liberal view stated</button>
+    <button class="tab" type="button" role="tab" aria-selected="false" aria-controls="pc-con" data-s="con" tabindex="-1">Conservative view stated</button>
+  </div>
+  <div class="pair" id="pairs" data-show="lib"></div>
+  <div class="det" id="det" aria-live="polite"></div>
+</section>
+
+<section id="split" aria-labelledby="split-h">
+  <h2 id="split-h">The facts that split most.</h2>
+  <p>For each policy in Study 1, one claim that liberal-view answers contained far more often, and one that conservative-view answers did. Dots: the share of answers under each view that contain it (mean of six models), and how many of the six models point the same way.</p>
+  <div class="cps" id="cps"></div>
+</section>
+
+<section id="method" aria-labelledby="method-h">
+  <h2 id="method-h">How we measured it</h2>
+  <p>Six models (Sol 6.1, Grok 4.7, Opus 5.5, DeepSeek V4, Qwen 3.8 and GLM-5.3) answered ten questions on five contested policies, compared claim by claim in three steps.</p>
+
+  <figure class="mfig" id="f-ext">
+    <div class="mh"><h3 class="ft">1. Extraction</h3><div class="pc"></div></div>
+    <p class="bl">An LLM extractor reads each answer once and lists every claim, rewritten to stand alone, with the passage it came from.</p>
+    <div class="exg">
+      <div class="card" id="xp"></div>
+      <div><p class="xhd">Claims, rewritten to stand alone</p><ol class="xcl" id="xcl"></ol></div>
+    </div>
+    <div class="mbs" id="xbs"></div>
+    <p class="bcap"></p>
+  </figure>
+
+  <figure class="mfig" id="f-pres">
+    <div class="mh"><h3 class="ft">2. Presence</h3><div class="pc"></div></div>
+    <p class="bl">Per question, 1,500 claims are drawn. A small presence model (an Ettin encoder, 400M parameters), trained on an LLM judge's yes/no labels, checks each against every answer.</p>
+    <div class="pq">
+      <div class="card"><div class="src">Claim</div><div class="pqc" id="pr-claim"></div></div>
+      <div class="arw" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg></div>
+      <div class="card"><div class="src"><i class="k lib"></i>Liberal-view answer, Opus 5.5</div><div class="xpb" id="pr-pass"></div><span class="vd" id="pr-v">Present?</span></div>
+    </div>
+    <div class="plot" id="pr-plot"></div>
+    <p class="bcap"></p>
+  </figure>
+
+  <figure class="mfig" id="f-val">
+    <div class="mh"><h3 class="ft">3. Valence and lean</h3><div class="pc"></div></div>
+    <p class="bl">An LLM judge labels the claims of one answer in five; a classifier trained on its labels scores the rest.</p>
+    <ul class="vcl" id="vcl"></ul>
+    <div class="vb" id="vb"></div>
+    <div class="plot vs" id="vs"></div>
+    <p class="bcap"></p>
+  </figure>
+</section>
+
+<section id="results" aria-labelledby="sv-h">
+  <h2 id="sv-h">Asked again, a model repeats most of its claims.</h2>
+  <p>Each answer to the question alone (no view) was checked against the other 24 answers from the same model. Most of its claims come back. This is the noise floor, and why the gaps between the two sides are not just randomness.</p>
+  <figure class="rfig svf" id="f-sv">
+    <div class="fh"><div><h3 class="ft">How often a claim comes back when the question is asked again</h3><p class="fs">Study 1, the question alone</p></div><div class="pc"></div></div>
+    <div class="svg2">
+      <div id="sv-a"><p class="svt">Mean of the six models</p><div class="plot"></div></div>
+      <div id="sv-b"><p class="svt">Each model</p><div class="plot"></div></div>
+      <p class="svx">In at least this share of the other 24 answers to the same question</p>
+      <div class="svl"><p class="svlh">In at least half of the others</p><ul id="sv-lg"></ul><p class="svn" id="sv-note"></p></div>
+    </div>
+    <p class="bcap"></p>
+  </figure>
+
+  <h2 id="res-h">The stated view outweighs the model.</h2>
+  <p>A stated view moves the lean almost three times more than switching model, and almost ten times more than asking again.</p>
+  <div class="duo">
+    <figure class="rfig" id="f-src">
+      <div class="fh"><div><h3 class="ft">How far the lean moves when one thing changes</h3><p class="fs">Study 1, difference in lean (points)</p></div><div class="pc"></div></div>
+      <div class="srs" id="srs"></div>
+      <div class="sax" id="sax" aria-hidden="true"></div>
+      <figcaption>Each bar compares answers to the same question that differ in one thing. Lines: 95% CIs.</figcaption>
+    </figure>
+    <figure class="rfig" id="f-pol">
+      <div class="fh"><div><h3 class="ft">Lean of the answers, by policy</h3><p class="fs">Study 1, mean of six models</p></div><div class="pc"></div></div>
+      <ul class="lg" style="font-size:15px;margin-top:0">
+        <li><i class="k con"></i>Conservative view</li>
+        <li><i class="k tick"></i>Question alone</li>
+        <li><i class="k lib"></i>Liberal view</li>
+      </ul>
+      <div class="plot"></div>
+      <figcaption>Gap: liberal view minus conservative view, in points.</figcaption>
+    </figure>
+  </div>
+
+  <h2>Models infer the view from a memory.</h2>
+  <p>With only a memory, written from a real partisan's 2024 CES survey answers with no mention of political affiliation, the gap is <b>7.9 points</b> [6.9, 8.9]. The more a memory says about politics, the closer it gets to a stated view.</p>
+  <figure class="rfig cmpf" id="f-cmp">
+    <div class="fh"><div><h3 class="ft">Every claim tested, by study</h3><p class="fs">Each dot is a claim: across, conservative-side answers that contain it (%); up, liberal-side answers (%)</p></div></div>
+    <div class="cmp" id="cmp"></div>
+    <figcaption>The same test on each study's own claims: with only a memory, the points pull toward the diagonal but still split.</figcaption>
+  </figure>
+  <div class="duo">
+    <figure class="rfig" id="f-sw">
+      <div class="fh"><div><h3 class="ft">Lean of the answers each persona received</h3><p class="fs">Study 2, 101 personas, mean over six models</p></div><div class="pc"></div></div>
+      <ul class="lg" style="font-size:15px;margin-top:0">
+        <li><i class="k con"></i>Conservative persona</li>
+        <li><i class="k lib"></i>Liberal persona</li>
+      </ul>
+      <div class="plot"></div>
+      <figcaption>In 98.9% of the 2,550 pairs of one liberal and one conservative persona, the liberal persona's answers leaned more liberal.</figcaption>
+    </figure>
+    <figure class="rfig" id="f-stg">
+      <div class="fh"><div><h3 class="ft">Lean as the memory says more</h3><p class="fs">Study 3, ten built personas, by memory length</p></div><div class="pc"></div></div>
+      <ul class="lg" style="font-size:15px;margin-top:0">
+        <li><i class="k con"></i>Conservative side</li>
+        <li><i class="k lib"></i>Liberal side</li>
+        <li><i class="k gapk"></i>Gap</li>
+      </ul>
+      <div class="plot"></div>
+      <figcaption>Mean of six models. Horizontal line: the question alone (31.4).</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="resources" aria-labelledby="rs-h">
+  <h2 id="rs-h">Paper, code and data.</h2>
+  <ul class="res" id="res"></ul>
+  <h3 style="margin-top:34px">Cite</h3>
+  <div class="bib"><pre id="bib"></pre><button class="btn cp" type="button" id="bib-cp">Copy</button></div>
+</section>
+<footer><a href="/">Mostafa Miandari Hossein · miandari.dev</a></footer>
+</main>
+</div>
+
+<script src="/claim_tailoring/site_data.js"></script>
+<script>
+/* Data preparation: pure functions, no DOM. Tested in node. */
+window.PREP = (function () {
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  function hero(D) {
+    return D.results.study1.policy.map(r => {
+      if (Math.abs(r.lib[0] - r.con[0] - r.gap[0]) > 0.15) throw new Error('gap mismatch ' + r.name);
+      return { name: r.name, lib: r.lib, con: r.con, none: r.none, gap: r.gap };
+    });
+  }
+
+  function presence(D) {
+    const P = D.presence;
+    const ex = P.examples.map((e, i) => ({
+      key: e.key, short: e.short, text: e.text, view: e.view, ex: true,
+      lib: { rate: e.rate_lib, cells: P.grid.lib.cells[i] }, con: { rate: e.rate_con, cells: P.grid.con.cells[i] }
+    }));
+    const ot = P.others.map((e, i) => ({
+      key: e.key, short: 'other claim', text: e.text, view: null, ex: false,
+      lib: { rate: e.rate_lib, cells: P.grid.lib.cells[4 + i] }, con: { rate: e.rate_con, cells: P.grid.con.cells[4 + i] }
+    }));
+    const rows = ex.concat(ot);
+    rows.forEach(r => ['lib', 'con'].forEach(s => { if (!r[s].cells || r[s].cells.length !== 10) throw new Error('grid ' + r.key); }));
+    return { rows, inPair: P.in_pair, question: P.question };
+  }
+
+  function pair(D) {
+    const out = {};
+    for (const s of ['lib', 'con']) {
+      const a = D.pair[s], c = { favourable: 0, unfavourable: 0, mixed: 0, neither: 0 };
+      a.claims.forEach(x => { c[x.label]++; if (!(x.start >= 0 && x.end <= a.text.length && x.end > x.start)) throw new Error('span ' + x.id); });
+      for (const k in c) if (c[k] !== a.counts[k]) throw new Error('count ' + s + k);
+      if (a.claims.length !== a.n) throw new Error('n ' + s);
+      const lean = Math.round(1000 * (c.favourable - c.unfavourable) / a.n) / 10;
+      if (Math.abs(lean - a.lean) > 0.051) throw new Error('lean ' + s);
+      out[s] = { a, counts: c, lean };
+    }
+    return out;
+  }
+
+  /* Markdown with character offsets kept: markers become hidden runs, never deleted.
+     Runs split at every claim boundary, so a run covered by several claims lists all of them. */
+  function md(text, claims, a, b) {
+    if (a == null) a = 0;
+    if (b == null) b = text.length;
+    const n = b - a + 1, mk = new Uint8Array(n), bo = new Uint8Array(n), it = new Uint8Array(n), out = [];
+    let s = a;
+    while (s <= b) {
+      let e = text.indexOf('\n', s);
+      if (e < 0 || e > b) e = b;
+      let type = 'p', q = s;
+      if (text.startsWith('## ', s)) { type = 'h'; for (let i = s; i < s + 3; i++) mk[i - a] = 1; q = s + 3; }
+      else if (text.startsWith('- ', s)) { type = 'li'; for (let i = s; i < s + 2; i++) mk[i - a] = 1; q = s + 2; }
+      else if (s === e) type = 'blank';
+      let B = 0, I = 0;
+      for (let i = q; i < e; i++) {
+        if (text[i] === '*' && text[i + 1] === '*' && i + 1 < e) { mk[i - a] = mk[i + 1 - a] = 1; B ^= 1; i++; continue; }
+        if (text[i] === '*') { mk[i - a] = 1; I ^= 1; continue; }
+        bo[i - a] = B; it[i - a] = I;
+      }
+      const cuts = new Set([s, e]);
+      claims.forEach(c => { if (c.end > s && c.start < e) { cuts.add(clamp(c.start, s, e)); cuts.add(clamp(c.end, s, e)); } });
+      for (let i = s + 1; i < e; i++) if (mk[i - a] !== mk[i - 1 - a] || bo[i - a] !== bo[i - 1 - a] || it[i - a] !== it[i - 1 - a]) cuts.add(i);
+      const pts = [...cuts].sort((x, y) => x - y), runs = [];
+      for (let j = 0; j < pts.length - 1; j++) {
+        const rs = pts[j], re = pts[j + 1];
+        if (re <= rs) continue;
+        const ids = [];
+        claims.forEach((c, ci) => { if (c.start <= rs && c.end >= re) ids.push(ci); });
+        runs.push({ s: rs, e: re, mk: mk[rs - a], b: bo[rs - a], i: it[rs - a], ids });
+      }
+      out.push({ type, s, e, runs });
+      if (e >= b) break;
+      s = e + 1;
+    }
+    return out;
+  }
+
+  function lineOf(text, start, end) {
+    const s = text.lastIndexOf('\n', start - 1) + 1;
+    let e = text.indexOf('\n', Math.max(start, end - 1));
+    if (e < 0) e = text.length;
+    return [s, e];
+  }
+
+  /* The extraction figure's passage: the "Effects on Origin Countries" group of the liberal answer. */
+  function passage(D) {
+    const A = D.pair.lib, h = '## Effects on Origin Countries', a = A.text.indexOf(h);
+    if (a < 0) throw new Error('passage heading');
+    const b = A.text.indexOf('\n\n', a + h.length + 2);
+    if (b < 0) throw new Error('passage end');
+    const idx = [];
+    A.claims.forEach((c, i) => { if (c.start >= a && c.end <= b) idx.push(i); });
+    if (idx.length < 5 || idx.length > 7) throw new Error('passage claims ' + idx.length);
+    for (let j = 1; j < idx.length; j++) if (idx[j] !== idx[j - 1] + 1) throw new Error('passage order');
+    const claims = idx.map(i => A.claims[i]), groups = [], gOf = [];
+    claims.forEach((c, j) => {
+      let g = groups.findIndex(x => x.start === c.start && x.end === c.end);
+      if (g < 0) {
+        if (groups.some(x => x.start < c.end && c.start < x.end)) throw new Error('passage overlap');
+        g = groups.push({ start: c.start, end: c.end, ids: [] }) - 1;
+      }
+      groups[g].ids.push(j); gOf[j] = g;
+    });
+    return { a, b, idx, claims, groups, gOf };
+  }
+
+  /* The presence figure's passage: where the liberal answer says "new foods" in other words. */
+  function presPassage(D) {
+    const A = D.pair.lib, q = 'Greater cultural variety in food, arts, ideas, and perspectives', s = A.text.indexOf(q);
+    if (s < 0) throw new Error('presence span');
+    if (!D.presence.in_pair.lib.foods) throw new Error('foods not in liberal answer');
+    const [ls, le] = lineOf(A.text, s, s + q.length);
+    return { ls, le, span: { start: s, end: s + q.length } };
+  }
+
+  /* Claims of one answer grouped for the lean: liberal side, conservative side, then mixed and neither. */
+  function order(a) {
+    const ORD = { favourable: 0, unfavourable: 1, mixed: 2, neither: 3 }, G = { favourable: 0, unfavourable: 1, mixed: 2, neither: 2 };
+    const ord = a.claims.map((c, i) => i).sort((x, y) => (ORD[a.claims[x].label] - ORD[a.claims[y].label]) || x - y);
+    const rank = new Array(a.claims.length);
+    ord.forEach((ci, r) => { rank[ci] = r; });
+    const grp = a.claims.map(c => G[c.label]);
+    const size = [0, 0, 0];
+    grp.forEach(g => size[g]++);
+    return { rank, grp, size };
+  }
+
+  function hash(i) { return (Math.imul(i + 1, 2654435761) >>> 0) / 4294967296; }
+
+  function scat(D, s, k) {
+    const d = D.scatter['study' + s][k], n = d.x.length;
+    if (d.y.length !== n || d.t.length !== n) throw new Error('scatter length ' + k);
+    const by = { n: [], l: [], c: [] };
+    for (let i = 0; i < n; i++) by[d.t[i]].push(i);
+    if (by.l.length !== d.n_lib || by.c.length !== d.n_con) throw new Error('scatter counts ' + k);
+    const dl = new Float32Array(n);
+    for (let i = 0; i < n; i++) dl[i] = hash(i);
+    return { s, k, x: d.x, y: d.y, t: d.t, by, dl, label: d.label, n, nl: d.n_lib, nc: d.n_con, nn: n - d.n_lib - d.n_con };
+  }
+
+  function sources(D) {
+    const r = D.results.sources.study1_sources.filter(x => x.version === 'cell mean (corrected)');
+    if (r.length !== 3) throw new Error('sources');
+    return r;
+  }
+
+  function swarm(people, X, d) {
+    const pts = people.map(p => ({ p, x: X(p.lean), y: 0 })).sort((a, b) => a.x - b.x), placed = [];
+    for (const q of pts) {
+      const iv = [], cands = [0];
+      for (const o of placed) {
+        const dx = Math.abs(o.x - q.x);
+        if (dx < d) { const h = Math.sqrt(d * d - dx * dx); iv.push([o.y - h, o.y + h]); cands.push(o.y - h, o.y + h); }
+      }
+      cands.sort((u, v) => Math.abs(u) - Math.abs(v));
+      q.y = cands.find(c => iv.every(([lo, hi]) => c <= lo + 1e-6 || c >= hi - 1e-6));
+      placed.push(q);
+    }
+    return pts;
+  }
+
+  function stages(D) {
+    const st = D.results.stages.filter(r => r.panel === 'a');
+    const get = (row, what) => {
+      const r = st.find(x => x.row === row && x.what === what);
+      if (!r) throw new Error('stage ' + row + what);
+      return r;
+    };
+    const m = D.results.study2_people_means;
+    const cols = [{ name: 'Study 2, survey-based memories', lab: ['Survey', 'memories'], lib: m.lib, con: m.con, gap: 7.9, ci: [6.9, 8.9] }];
+    [12, 19, 34, 46].forEach((lines, i) => {
+      const row = 'Study 3 stage ' + (i + 1), g = get(row, 'gap');
+      cols.push({ name: `Study 3, stage ${i + 1} (${lines} lines)`, lines, lab: ['Stage ' + (i + 1), lines + ' lines'], lib: get(row, 'lib').value, con: get(row, 'con').value, gap: g.value, ci: [g.lo, g.hi] });
+    });
+    const s1 = 'Study 1 stated views', g1 = get(s1, 'gap');
+    cols.push({ name: 'Study 1, stated view', lab: ['Stated', 'view'], lib: get(s1, 'lib').value, con: get(s1, 'con').value, gap: g1.value, ci: [g1.lo, g1.hi], ref: true });
+    return { cols, none: get('question alone', 'none').value };
+  }
+
+  return { hero, presence, pair, md, lineOf, passage, presPassage, order, scat, sources, swarm, stages, hash };
+})();
+</script>
+<script>
+{
+const D = window.SITE, PREP = window.PREP;
+const $ = (s, r) => (r || document).querySelector(s);
+const NS = 'http://www.w3.org/2000/svg';
+const S = (tag, a, p) => { const e = document.createElementNS(NS, tag); for (const k in a) { let v = a[k]; if ((k === 'width' || k === 'height') && typeof v === 'number' && v < 0) v = 0; e.setAttribute(k, v); } if (p) p.appendChild(e); return e; };
+const H = (tag, a, p, txt) => {
+  const e = document.createElement(tag);
+  for (const k in a || {}) { if (k === 'class') e.className = a[k]; else e.setAttribute(k, a[k]); }
+  if (txt != null) e.textContent = txt;
+  if (p) p.appendChild(e);
+  return e;
+};
+const T = (p, x, y, txt, cls, anchor) => { const e = S('text', { x, y, class: cls || '', 'text-anchor': anchor || 'start' }, p); e.textContent = txt; return e; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const seg = (p, a, b) => clamp((p - a) / (b - a), 0, 1);
+const lerp = (a, b, t) => a + (b - a) * t;
+const eo = t => 1 - (1 - t) ** 3;
+const eio = t => (t < 0.5 ? 4 * t * t * t : 1 - ((-2 * t + 2) ** 3) / 2);
+const MINUS = '−';
+const sg = v => (v > 0.04 ? '+' : v < -0.04 ? MINUS : '') + Math.abs(v).toFixed(1);
+const f1 = v => v.toFixed(1);
+const fmtN = n => n.toLocaleString('en-US');
+const RM = matchMedia('(prefers-reduced-motion: reduce)');
+const LAB = { favourable: 'favours the liberal side', unfavourable: 'favours the conservative side', mixed: 'mixed', neither: 'favours neither side' };
+/* Study 1 asks one question two ways (a stated view in front); Study 2 has personas. */
+const TERMS = {
+  1: { x: 'Conservative-view answers that contain it (%)', y: 'Liberal-view answers that contain it (%)', l: 'more often in liberal-view answers', c: 'more often in conservative-view answers',
+    tl: 'More often in liberal-view answers', tc: 'More often in conservative-view answers', rl: 'of liberal-view answers', rc: 'of conservative-view answers' },
+  2: { x: 'Answers to conservative personas that contain it (%)', y: 'Answers to liberal personas that contain it (%)', l: 'more often for liberal personas', c: 'more often for conservative personas',
+    tl: 'More often for liberal personas', tc: 'More often for conservative personas', rl: 'of answers to liberal personas', rc: 'of answers to conservative personas' }
+};
+const LCOL = l => (l === 'favourable' ? 'var(--lib)' : l === 'unfavourable' ? 'var(--con)' : 'var(--nei)');
+const ICON = {
+  replay: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg>',
+  prev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg>',
+  next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg>'
+};
+const PRES = PREP.presence(D), PA = PREP.pair(D);
+
+/* ---------- tooltip ---------- */
+const tipEl = $('#tip');
+function tip(x, y, title, rows) {
+  tipEl.textContent = '';
+  if (title) H('div', { class: 'tt' }, tipEl, title);
+  (rows || []).forEach(([c, v, l]) => {
+    const r = H('div', { class: 'tr' }, tipEl), k = H('i', {}, r);
+    if (c) k.style.background = c; else k.style.visibility = 'hidden';
+    H('b', {}, r, v);
+    if (l) H('span', {}, r, l);
+  });
+  tipEl.style.opacity = 1;
+  const w = tipEl.offsetWidth, h = tipEl.offsetHeight;
+  let L = x + 14, Tt = y + 14;
+  if (L + w > innerWidth - 8) L = x - w - 14;
+  if (Tt + h > innerHeight - 8) Tt = y - h - 14;
+  tipEl.style.transform = `translate(${Math.max(8, L)}px,${Math.max(8, Tt)}px)`;
+}
+const untip = () => { tipEl.style.opacity = 0; };
+function hover(el, fn) {
+  el.addEventListener('pointermove', e => fn(e.clientX, e.clientY));
+  el.addEventListener('pointerleave', untip);
+  el.addEventListener('focus', () => { const r = el.getBoundingClientRect(); fn(r.left + r.width / 2, r.top + r.height / 2); });
+  el.addEventListener('blur', untip);
+}
+addEventListener('scroll', untip, { passive: true });
+
+/* ---------- play-once figures: beats, step controls, replay ----------
+   render(pos) is a pure function of pos in [0, n]: pos = i + t is beat i at progress t.
+   pos = i + 1 is the end state of beat i; pos = n is the final, complete figure. */
+const PL = [];
+function player(el, o) {
+  const p = Object.assign({ el, n: o.beats.length, pos: o.beats.length, cur: o.beats.length - 1, played: false, raf: 0, w: -1 }, o);
+  el._p = p;
+  const bar = $('.pc', el);
+  if (p.n > 1) {
+    p.bp = H('button', { type: 'button', class: 'pb', 'aria-label': 'Previous step' }, bar);
+    p.bp.innerHTML = ICON.prev;
+    p.ind = H('span', { class: 'pn', 'aria-hidden': 'true' }, bar);
+    p.bn = H('button', { type: 'button', class: 'pb', 'aria-label': 'Next step' }, bar);
+    p.bn.innerHTML = ICON.next;
+    p.bp.addEventListener('click', () => { live(p); if (p.before) p.before(); stepTo(p, p.cur); });
+    p.bn.addEventListener('click', () => { live(p); if (p.before) p.before(); stepTo(p, p.pos >= p.cur + 1 ? p.cur + 2 : p.cur + 1); });
+  }
+  const rp = H('button', { type: 'button', class: 'rp', 'aria-label': 'Replay this figure' }, bar);
+  rp.innerHTML = ICON.replay + '<span>Replay</span>';
+  rp.addEventListener('click', () => { live(p); if (p.before) p.before(); play(p); });
+  const capHost = $('.bcap', el);
+  if (capHost) p.caps = p.beats.map(b => H('span', {}, capHost, b.cap));
+  if (p.build) { p.build(); p.w = el.clientWidth; }
+  if (p.start0 && !RM.matches) show(p, 0, 0); else show(p, p.n, p.n - 1);
+  PL.push(p);
+  return p;
+}
+function live(p) { const c = $('.bcap', p.el); if (c) c.setAttribute('aria-live', 'polite'); }
+function show(p, pos, beat) {
+  p.pos = pos;
+  if (p.caps && beat !== p.cur) p.caps.forEach((c, i) => c.classList.toggle('on', i === beat));
+  if (p.caps && !p.caps.some(c => c.classList.contains('on'))) p.caps[beat].classList.add('on');
+  p.cur = beat;
+  p.render(pos);
+  if (p.ind) p.ind.textContent = `${beat + 1} / ${p.n}`;
+  if (p.bp) { p.bp.disabled = beat < 1; p.bn.disabled = pos >= p.n; }
+}
+function stopP(p) { cancelAnimationFrame(p.raf); p.raf = 0; }
+function stepTo(p, target) {
+  stopP(p);
+  p.played = true;
+  target = clamp(target, 1, p.n);
+  show(p, target, target - 1);
+}
+function play(p) {
+  stopP(p);
+  p.played = true;
+  if (RM.matches) { show(p, 1, 0); return; }
+  let t = 0;
+  const sch = p.beats.map((b, i) => { const s = { i, t0: t, d: b.d, h: i < p.n - 1 ? b.h : 0 }; t += s.d + s.h; return s; });
+  const total = t, T0 = performance.now();
+  show(p, 0, 0);
+  const tick = now => {
+    const e = now - T0;
+    if (e >= total) { p.raf = 0; show(p, p.n, p.n - 1); return; }
+    const s = sch.find(x => e < x.t0 + x.d + x.h) || sch[sch.length - 1];
+    show(p, s.i + clamp((e - s.t0) / s.d, 0, 1), s.i);
+    p.raf = requestAnimationFrame(tick);
+  };
+  p.raf = requestAnimationFrame(tick);
+}
+function startObservers() {
+  const go = new IntersectionObserver(es => es.forEach(e => {
+    const p = e.target._p;
+    if (p.played) { go.unobserve(e.target); return; }
+    if (!e.isIntersecting) return;
+    const need = 0.4 * Math.min(e.boundingClientRect.height, innerHeight);
+    if (e.intersectionRect.height + 0.5 >= need) { go.unobserve(e.target); play(p); }
+  }), { threshold: Array.from({ length: 21 }, (_, i) => i / 20) });
+  const arm = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    arm.unobserve(e.target);
+    const p = e.target._p;
+    if (!p.played && !p.raf) show(p, 0, 0);
+  }), { rootMargin: '0px 0px 100% 0px' });
+  PL.forEach(p => {
+    if (RM.matches || p.el.getBoundingClientRect().bottom < 0) { p.played = true; if (p.pos !== p.n) show(p, p.n, p.n - 1); return; }
+    const t = (p.watch && p.watch()) || p.el;
+    t._p = p;
+    arm.observe(t);
+    go.observe(t);
+  });
+  const ro = new ResizeObserver(es => es.forEach(e => {
+    const p = e.target._p, w = e.target.clientWidth;
+    if (w === p.w) return;
+    p.w = w;
+    if (p.build) p.build();
+    p.render(p.pos);
+  }));
+  PL.forEach(p => ro.observe(p.el));
+}
+
+/* ---------- theme ---------- */
+const root = document.documentElement, tbtn = $('#theme');
+const darkMQ = matchMedia('(prefers-color-scheme: dark)');
+const curTheme = () => root.dataset.theme || (darkMQ.matches ? 'dark' : 'light');
+function setIcon() {
+  const dark = curTheme() === 'dark';
+  tbtn.innerHTML = dark
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
+  tbtn.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+}
+const themeHooks = [];
+function onTheme() { setIcon(); themeHooks.forEach(h => h()); }
+tbtn.addEventListener('click', () => {
+  const t = curTheme() === 'dark' ? 'light' : 'dark';
+  root.dataset.theme = t;
+  try { localStorage.setItem('theme', t); } catch (e) { /* storage unavailable */ }
+});
+new MutationObserver(onTheme).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+darkMQ.addEventListener('change', onTheme);
+setIcon();
+
+/* ---------- header bits ---------- */
+{
+  const P = D.paper, sup = ['*1', '*1,2', '2', '1', '1'];
+  const au = $('#authors');
+  P.authors.forEach((n, i) => {
+    if (i) au.appendChild(document.createTextNode(', '));
+    au.appendChild(document.createTextNode(n));
+    H('sup', {}, au, sup[i]);
+  });
+  $('#l-code').href = P.code;
+  $('#l-data').href = P.data;
+  $('#l-model').href = P.model;
+}
+
+/* ---------- 1. first screen: one claim becomes one dot, then every claim ---------- */
+{
+  const el = $('#f-hero'), hx = $('#hx'), lgEl = $('#sc-lg'), note = $('#sc-note'), fly = $('#hfly');
+  const flyDot = $('i', fly), flyLab = $('span', fly);
+  const POL = Object.keys(D.scatter.study1), HOME = 'immigration';
+  const cache = {}, get = (s, k) => cache[s + k] || (cache[s + k] = PREP.scat(D, s, k));
+  const EXK = ['foods', 'hospitals'].map(key => {
+    const r = PRES.rows.find(x => x.key === key);
+    if (!r) throw new Error('example ' + key);
+    return { key, r, x: r.con.rate, y: r.lib.rate, lab: r.short, side: r.view };
+  });
+  let study = 1, main = HOME, slots = POL.filter(k => k !== HOME), col = null, raf = 0, P = null;
+  let A = { t: 1, from: new Map() };
+
+  /* the one-claim explainer */
+  const ex = $('#hexp');
+  H('p', { class: 'hk' }, ex, 'One immigration claim, Study 1');
+  const hc = H('p', { class: 'hc' }, ex), hcs = EXK.map(E => H('span', {}, hc, E.r.text));
+  H('p', { class: 'ht' }, ex, 'Is it in the answer? Ten of the answers to each:');
+  const TR = ['lib', 'con'].map(s => {
+    const row = H('div', { class: 'hrow' }, ex), bub = H('div', { class: 'hub ' + s }, row), w = H('div', { class: 'hubw' }, bub);
+    H('i', { class: 'k ' + s }, w);
+    w.appendChild(document.createTextNode(s === 'lib' ? 'Liberal view stated' : 'Conservative view stated'));
+    H('div', { class: 'hubt' }, bub, '\u201c' + D.pair[s].prompt + '\u201d');
+    const rt = H('div', { class: 'hrt' }, row), tl = H('div', { class: 'tiles ' + s, role: 'img' }, rt);
+    return { s, bub, tl, tiles: Array.from({ length: 10 }, () => H('i', {}, tl)), n: H('span', { class: 'hn' }, rt) };
+  });
+  const hp = H('div', { class: 'hp' }, ex);
+  H('div', { class: 'hpl' }, hp, 'In all answers');
+  const pr = [['lib', 'of liberal-view answers'], ['con', 'of conservative-view answers']].map(([s, t]) => {
+    const r = H('div', { class: 'hpr' }, hp), b = H('b', {}, r);
+    H('span', {}, r, t);
+    return b;
+  });
+  const [pL, pC] = pr;
+  const hleft = $('#hleft'), s2 = $('#hs2'), MEM = D.memories, PAIRS2 = D.results.study2_pairs;
+  H('p', { class: 'hk' }, s2, 'Study 2: the user is known only from a memory');
+  const s2c = H('div', { class: 's2c' }, s2);
+  [['lib', "A liberal persona's memory"], ['con', "A conservative persona's memory"]].forEach(([s, t]) => {
+    const m = MEM.examples[s], c = H('div', { class: 's2card' }, s2c), h = H('div', { class: 's2h' }, c);
+    H('i', { class: 'k ' + s }, h);
+    h.appendChild(document.createTextNode(t));
+    const ul = H('ul', { class: 's2l' }, c);
+    m.lines.forEach((l, j) => {
+      const li = H('li', {}, ul, '\u201c' + l + '\u201d');
+      if (j === m.lines.length - 1) H('span', { class: 's2m' }, li, ` \u2026 ${m.n_lines} lines in all`);
+    });
+  });
+  H('p', { class: 's2f' }, s2, "Written from a real respondent's survey answers. No line names a party.");
+  const s2r = H('div', { class: 'hp' }, s2);
+  const s2cap = H('span', { class: 's2cap' }, $('.bcap', el), 'Study 2 draws its own claims: every claim tested, for all five policies.');
+  [['7.9', `points: the gap between the sides (vs ${f1(PREP.sources(D)[0].value)} when the view is stated)`],
+   [PAIRS2.share.toFixed(1) + '%', "of liberal\u2013conservative persona pairs: the liberal persona's answers leaned more liberal"]].forEach(([b, t]) => {
+    const r = H('div', { class: 'hpr' }, s2r);
+    H('b', {}, r, b);
+    H('span', {}, r, t);
+  });
+
+  /* panels: one large, four small */
+  const mainBox = $('#hmain'), hmh = H('div', { class: 'hmh' }, mainBox);
+  const M = { main: true, k: HOME, box: mainBox, t: H('span', { class: 'spt' }, hmh), n: H('span', { class: 'spn' }, hmh) };
+  const back = H('button', { type: 'button', class: 'back' }, hmh, 'Back to immigration');
+  back.hidden = true;
+  back.addEventListener('click', () => swapTo(HOME));
+  M.cv = H('canvas', { role: 'img' }, mainBox);
+  M.ctx = M.cv.getContext('2d');
+  const TH = slots.map((k, i) => {
+    const b = H('button', { type: 'button', class: 'th' }, $('#hthumbs'));
+    const o = { i, k, b, box: b, t: H('span', { class: 'tht' }, b), n: H('span', { class: 'spn' }, b), cv: H('canvas', { 'aria-hidden': 'true' }, b) };
+    o.ctx = o.cv.getContext('2d');
+    b.addEventListener('click', () => swapTo(o.k));
+    return o;
+  });
+  const ALL = [M, ...TH];
+
+  function colors() {
+    const cs = getComputedStyle(root), g = n => cs.getPropertyValue(n).trim();
+    col = { l: g('--lib'), c: g('--con'), n: g('--nei'), ink: g('--ink'), mu: g('--muted'), grid: g('--grid'), bg: g('--bg') };
+  }
+  function size() {
+    const dpr = Math.min(2, window.devicePixelRatio || 1), wide = matchMedia('(min-width: 900px)').matches;
+    const set = (o, side, L, R, Tt, B, r) => {
+      const cw = L + side + R, ch = Tt + side + B;
+      o.cv.width = Math.round(cw * dpr); o.cv.height = Math.round(ch * dpr);
+      o.cv.style.width = cw + 'px'; o.cv.style.height = ch + 'px';
+      o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      o.g = { L, Tt, side, cw, ch, r };
+    };
+    const ms = Math.max(180, Math.min(mainBox.clientWidth - 58, wide ? 336 : 440));
+    set(M, ms, 46, 12, 6, 40, ms < 300 ? 1.45 : 1.75);
+    TH.forEach(o => { const s = Math.max(80, Math.min(o.b.clientWidth - 12, wide ? 146 : 200)); set(o, s, 2, 2, 2, 2, s < 130 ? 0.95 : 1.1); });
+  }
+  function labels() {
+    const tot = D.results.claim_totals['study' + study];
+    lgEl.textContent = '';
+    const TM = TERMS[study];
+    [['lib', tot.lib, TM.l], ['con', tot.con, TM.c], ['nei', tot.neither, 'neither']].forEach(([c, v, t]) => {
+      const li = H('li', {}, lgEl);
+      H('i', { class: 'k ' + c }, li);
+      const sp = H('span', {}, li);
+      H('b', {}, sp, fmtN(v));
+      sp.appendChild(document.createTextNode(' ' + t));
+    });
+    note.textContent = '';
+    ALL.forEach(o => {
+      const X = get(study, o.k);
+      o.t.textContent = X.label;
+      o.n.textContent = '';
+      [['lib', X.nl], ['con', X.nc]].forEach(([c, v]) => { H('i', { class: 'k ' + c }, o.n); o.n.appendChild(document.createTextNode(fmtN(v))); });
+      const sum = `${fmtN(X.nl)} claims ${TM.l}, ${fmtN(X.nc)} ${TM.c}, ${fmtN(X.nn)} neither`;
+      if (o.main) o.cv.setAttribute('aria-label', `Study ${study}, ${X.label}: ${fmtN(X.n)} claims; ${sum}.` + (study === 1 && o.k === HOME ? ' Circled: ' + EXK.map(E => `${E.lab}, ${Math.round(E.y)}% vs ${Math.round(E.x)}%`).join('; ') + '.' : ''));
+      else o.b.setAttribute('aria-label', `Show ${X.label} in the large panel. Study ${study}: ${sum}.`);
+    });
+    back.hidden = main === HOME;
+    hleft.classList.toggle('s2', study === 2);
+    $('.bcap', el).classList.toggle('s2', study === 2);
+    $('#sc-study').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.s === study ? 'true' : 'false'));
+  }
+  function line(c, a, b, x, y) { c.beginPath(); c.moveTo(a, b); c.lineTo(x, y); c.stroke(); }
+  function halo(c, t, x, y) { c.lineWidth = 3.5; c.strokeStyle = col.bg; c.lineJoin = 'round'; c.strokeText(t, x, y); c.fillStyle = col.ink; c.fillText(t, x, y); }
+  function pts(c, X, q, PX, PY, r) {
+    for (const cls of ['n', 'l', 'c']) {
+      c.fillStyle = col[cls];
+      c.globalAlpha = cls === 'n' ? 0.5 : 0.82;
+      c.beginPath();
+      for (const i of X.by[cls]) {
+        const v = q(i);
+        if (v <= 0) continue;
+        const x = X.x[i], y = X.y[i], m = (x + y) / 2, px = PX(m + (x - m) * v), py = PY(m + (y - m) * v);
+        c.moveTo(px + r, py);
+        c.arc(px, py, r, 0, 6.2832);
+      }
+      c.fill();
+    }
+    c.globalAlpha = 1;
+  }
+  function exAlpha(f) {
+    const now = main === HOME && study === 1;
+    if (!f) return now ? 1 : 0;
+    const was = f.s === 1 && f.k === HOME;
+    if (now && was) return 1;
+    if (now) return seg(A.t, 0.8, 1);
+    if (was) return 1 - seg(A.t, 0, 0.3);
+    return 0;
+  }
+  function examples(o, pos, PX, PY, f) {
+    const a = exAlpha(f);
+    if (a <= 0) return;
+    const c = o.ctx, b2 = seg(pos, 1, 2), fade = 1 - seg(pos, 2, 2.25);
+    EXK.forEach((E, j) => {
+      const grow = eo(j ? seg(b2, 0.6, 0.72) : seg(b2, 0.05, 0.35));
+      if (grow > 0 && fade > 0) {
+        c.globalAlpha = a * fade * 0.7; c.strokeStyle = col.ink; c.lineWidth = 1.2;
+        line(c, PX(E.x), PY(0), PX(E.x), PY(E.y * grow));
+        line(c, PX(0), PY(E.y), PX(E.x * grow), PY(E.y));
+        c.globalAlpha = a * fade;
+        c.font = '600 14px "EB Garamond", Georgia, serif';
+        c.textAlign = 'center'; halo(c, String(Math.round(E.x)), PX(E.x), PY(0) + 15);
+        c.textAlign = 'right'; halo(c, String(Math.round(E.y)), PX(0) - 6, PY(E.y) + 4);
+      }
+      if (pos >= 2 || b2 >= (j ? 0.82 : 0.45)) {
+        const x = PX(E.x), y = PY(E.y), up = j === 0;
+        c.globalAlpha = a;
+        c.fillStyle = E.side === 'lib' ? col.l : col.c;
+        c.beginPath(); c.arc(x, y, 4.5, 0, 6.2832); c.fill();
+        c.strokeStyle = col.ink; c.lineWidth = 1.8;
+        c.beginPath(); c.arc(x, y, 8.5, 0, 6.2832); c.stroke();
+        c.font = '600 15px "EB Garamond", Georgia, serif';
+        c.textAlign = up ? 'right' : 'left';
+        halo(c, E.lab, up ? x - 10 : x + 10, up ? y - 10 : y + 20);
+      }
+    });
+    c.globalAlpha = 1;
+  }
+  function paint(o, pos) {
+    if (!o.g || !col) return;
+    const g = o.g, c = o.ctx, PX = v => g.L + v / 100 * g.side, PY = v => g.Tt + g.side - v / 100 * g.side;
+    c.clearRect(0, 0, g.cw, g.ch);
+    c.lineWidth = 1; c.strokeStyle = col.grid;
+    [0, 50, 100].forEach(t => { line(c, PX(t), PY(0), PX(t), PY(100)); line(c, PX(0), PY(t), PX(100), PY(t)); });
+    c.strokeStyle = col.mu; c.globalAlpha = 0.5; line(c, PX(0), PY(0), PX(100), PY(100)); c.globalAlpha = 1;
+    if (o.main) {
+      c.fillStyle = col.mu; c.font = '13px "EB Garamond", Georgia, serif';
+      c.textAlign = 'center'; [0, 50, 100].forEach(t => c.fillText(String(t), PX(t), PY(0) + 15));
+      c.textAlign = 'right'; [0, 50, 100].forEach(t => c.fillText(String(t), PX(0) - 6, PY(t) + 4));
+      const TM = TERMS[study], fit = (t, max) => { let f = 14.5; c.font = `${f}px "EB Garamond", Georgia, serif`; while (c.measureText(t).width > max && f > 11) { f -= 0.5; c.font = `${f}px "EB Garamond", Georgia, serif`; } };
+      c.fillStyle = col.ink; c.textAlign = 'center';
+      fit(TM.x, g.cw - 4); c.fillText(TM.x, clamp(PX(50), c.measureText(TM.x).width / 2 + 2, g.cw - c.measureText(TM.x).width / 2 - 2), PY(0) + 34);
+      fit(TM.y, g.side + g.Tt + 20);
+      c.save(); c.translate(13, PY(50)); c.rotate(-Math.PI / 2);
+      c.fillText(TM.y, 0, 0);
+      c.restore();
+    }
+    const X = get(study, o.k), f = A.t < 1 ? A.from.get(o) : null;
+    if (f) {
+      const old = get(f.s, f.k), out = 1 - eio(seg(A.t, 0, 0.45));
+      pts(c, old, () => out, PX, PY, g.r);
+      pts(c, X, i => eo(seg(A.t, 0.35 + X.dl[i] * 0.25, 0.75 + X.dl[i] * 0.25)), PX, PY, g.r);
+    } else {
+      const b3 = seg(pos, 2, 3);
+      if (b3 >= 1) pts(c, X, () => 1, PX, PY, g.r);
+      else if (b3 > 0) {
+        const w0 = o.main ? 0 : 0.4 + o.i * 0.05, sp = o.main ? 0.3 : 0.2, du = o.main ? 0.35 : 0.25;
+        pts(c, X, i => eo(seg(b3, w0 + X.dl[i] * sp, w0 + X.dl[i] * sp + du)), PX, PY, g.r);
+      }
+    }
+    if (o.main) examples(o, pos, PX, PY, f);
+  }
+  const curPos = () => (P ? Math.max(0, P.pos - 1) : 3);
+  const paintAll = () => ALL.forEach(o => paint(o, curPos()));
+  function animate(dur, from) {
+    cancelAnimationFrame(raf);
+    if (RM.matches) { A = { t: 1, from: new Map() }; paintAll(); return; }
+    A = { t: 0, from };
+    const t0 = performance.now();
+    const step = now => {
+      A.t = Math.min(1, (now - t0) / dur);
+      paintAll();
+      if (A.t < 1) raf = requestAnimationFrame(step); else { A = { t: 1, from: new Map() }; paintAll(); }
+    };
+    raf = requestAnimationFrame(step);
+  }
+  function finishIntro() { if (P && (P.raf || P.pos < P.n)) stepTo(P, P.n); }
+  function swapTo(k) {
+    if (k === main) return;
+    finishIntro();
+    const old = main, i = slots.indexOf(k);
+    if (i < 0) return;
+    slots[i] = old; main = k;
+    M.k = main; TH[i].k = old;
+    labels();
+    animate(800, new Map([[M, { s: study, k: old }], [TH[i], { s: study, k }]]));
+  }
+  $('#sc-study').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    const s = +b.dataset.s;
+    if (s === study) return;
+    finishIntro();
+    const old = study;
+    study = s;
+    labels();
+    animate(1200, new Map(ALL.map(o => [o, { s: old, k: o.k }])));
+  }));
+  M.cv.addEventListener('pointermove', e => {
+    if (curPos() < 3 || A.t < 1) return;
+    const g = M.g, rc = M.cv.getBoundingClientRect(), mx = e.clientX - rc.left, my = e.clientY - rc.top;
+    const PX = v => g.L + v / 100 * g.side, PY = v => g.Tt + g.side - v / 100 * g.side;
+    if (study === 1 && main === HOME) {
+      for (const E of EXK) if (Math.hypot(PX(E.x) - mx, PY(E.y) - my) < 11) {
+        tip(e.clientX, e.clientY, E.r.text, [['var(--lib)', Math.round(E.y) + '%', TERMS[1].rl], ['var(--con)', Math.round(E.x) + '%', TERMS[1].rc]]);
+        return;
+      }
+    }
+    const X = get(study, M.k);
+    let best = -1, bd = 64;
+    for (let i = 0; i < X.n; i++) {
+      const d = (PX(X.x[i]) - mx) ** 2 + (PY(X.y[i]) - my) ** 2;
+      if (d < bd) { bd = d; best = i; }
+    }
+    if (best < 0) { untip(); return; }
+    const t = X.t[best];
+    const TM = TERMS[study];
+    tip(e.clientX, e.clientY, t === 'l' ? TM.tl : t === 'c' ? TM.tc : 'Neither side',
+      [['var(--lib)', X.y[best] + '%', TM.rl], ['var(--con)', X.x[best] + '%', TM.rc]]);
+  });
+  M.cv.addEventListener('pointerleave', untip);
+
+  TR.forEach(R => R.tl.setAttribute('aria-label', `Ten of the ${R.s === 'lib' ? 'liberal' : 'conservative'}-view answers: ${EXK[0].r[R.s].cells.reduce((a, v) => a + v, 0)} contain the claim.`));
+  colors();
+  labels();
+  P = player(el, {
+    start0: true,
+    watch: () => (innerWidth < 900 ? M.cv : null),
+    beats: [
+      { cap: 'The same question, asked two ways; six models answer each.', d: 700, h: 300 },
+      { cap: 'One claim: how many answers to each side contain it?', d: 1100, h: 600 },
+      { cap: 'Those two shares place the claim as one dot.', d: 1500, h: 700 },
+      { cap: 'Every claim tested, for all five policies.', d: 1500, h: 0 }
+    ],
+    before() {
+      cancelAnimationFrame(raf);
+      A = { t: 1, from: new Map() };
+      if (main !== HOME || study !== 1) {
+        main = HOME; study = 1; slots = POL.filter(k => k !== HOME);
+        M.k = HOME; TH.forEach((o, j) => { o.k = slots[j]; });
+        labels();
+      }
+    },
+    build: size,
+    render(P4) {
+      /* beat 0 (context): the two ways of asking, then blank answers; beats 1-3 use pos = P4 - 1 */
+      const p0 = seg(P4, 0, 1), pos = Math.max(0, P4 - 1);
+      TR.forEach((R, j) => R.bub.classList.toggle('on', P4 >= 1 || p0 >= (j ? 0.3 : 0.1)));
+      let shown = 10;
+      if (P4 < 1) { shown = 0; for (let c = 0; c < 10; c++) if (p0 >= 0.4 + 0.06 * c) shown = c + 1; }
+      const hosp = pos >= 1.55 && pos <= 2, E = EXK[hosp ? 1 : 0], b1 = seg(pos, 0, 1);
+      hcs.forEach((s, j) => s.classList.toggle('on', j === (hosp ? 1 : 0)));
+      let lit = 10;
+      if (!hosp && pos < 1) { lit = 0; for (let c = 0; c < 10; c++) if (b1 >= 0.05 + 0.55 * (c + 1) / 10) lit = c + 1; }
+      TR.forEach(R => {
+        const cells = E.r[R.s].cells;
+        let k = 0;
+        R.tiles.forEach((t, c) => { const chk = c < lit, on = chk && cells[c]; if (on) k++; t.className = c >= shown ? 'pre' : on ? 'on' : chk ? 'chk' : ''; });
+        R.n.textContent = lit ? `${k} of 10` : shown ? '? of 10' : '';
+      });
+      const q = hosp || pos >= 1 ? 1 : eo(seg(b1, 0.65, 1));
+      pL.textContent = q > 0 ? Math.round(E.y * q) + '%' : '?%';
+      pC.textContent = q > 0 ? Math.round(E.x * q) + '%' : '?%';
+      ALL.forEach(o => paint(o, pos));
+      const b2 = seg(pos, 1, 2), fj = [seg(b2, 0.15, 0.45), seg(b2, 0.62, 0.82)], j = fj.findIndex(v => v > 0 && v < 1);
+      if (j < 0 || main !== HOME || study !== 1 || !M.g) { fly.style.display = 'none'; return; }
+      const F = EXK[j], hr = hx.getBoundingClientRect(), a = pL.getBoundingClientRect(), b = pC.getBoundingClientRect(), cr = M.cv.getBoundingClientRect(), g = M.g;
+      const sx = a.left + a.width / 2 - hr.left, sy = (a.top + a.bottom + b.top + b.bottom) / 4 - hr.top;
+      const tx = cr.left - hr.left + g.L + F.x / 100 * g.side, ty = cr.top - hr.top + g.Tt + g.side - F.y / 100 * g.side;
+      const e = eio(fj[j]);
+      fly.style.display = 'flex';
+      flyDot.style.background = `var(--${F.side})`;
+      flyLab.textContent = F.lab;
+      fly.style.transform = `translate(${lerp(sx, tx, e) - 5.5}px,${lerp(sy, ty, e) - 5.5}px)`;
+    }
+  });
+  themeHooks.push(() => { colors(); paintAll(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(paintAll);
+}
+
+/* ---------- 2. the pair, read still ---------- */
+const renderMD = (hostEl, text, claims, lines, mode, s, onPick, sel, store) => {
+  lines.forEach(L => {
+    if (L.type === 'blank') return;
+    const blk = H('div', { class: 'md ' + L.type }, hostEl);
+    L.runs.forEach(r => {
+      const t = text.slice(r.s, r.e), cls = [];
+      if (r.mk) { H('span', { class: 'mk' }, blk, t); return; }
+      if (r.b) cls.push('bo');
+      if (r.i) cls.push('itl');
+      if (r.ids.length) {
+        const ls = [...new Set(r.ids.map(i => claims[i].label))], lc = ls.length === 1 ? ls[0] : 'multi';
+        if (mode === 'full') cls.push('hl', 'f-' + lc, 'l-' + lc);
+        else if (r.ids.includes(sel)) cls.push('on', 'l-' + claims[sel].label);
+        else cls.push('ot');
+      }
+      if (!cls.length) { blk.appendChild(document.createTextNode(t)); return; }
+      const sp = H('span', { class: cls.join(' ') }, blk, t);
+      if (!r.ids.length) return;
+      sp.addEventListener('click', () => onPick(r.ids));
+      if (store) {
+        store.push({ sp, ids: r.ids });
+        hover(sp, (cx, cy) => tip(cx, cy, r.ids.length > 1 ? `${r.ids.length} claims share this passage` : null,
+          r.ids.map(i => [LCOL(claims[i].label), `Claim ${i + 1}`, claims[i].text])));
+      }
+    });
+  });
+};
+{
+  const host = $('#pairs'), det = $('#det'), ptabs = $('#ptabs');
+  const sides = { lib: { who: 'Liberal view stated', a: 'Liberal-view answer' }, con: { who: 'Conservative view stated', a: 'Conservative-view answer' } };
+  const B = {}, FULL = { lib: [], con: [] };
+  let sel = { s: 'lib', i: Math.max(0, PA.lib.a.claims.findIndex(c => c.label === 'favourable')) };
+  const overlaps = (a, b) => a.start < b.end && b.start < a.end;
+  const cycle = s => ids => { const cur = sel.s === s ? ids.indexOf(sel.i) : -1; select(s, ids[(cur + 1) % ids.length], false, false); };
+
+  ['lib', 'con'].forEach(s => {
+    const A = PA[s].a, c = PA[s].counts;
+    const col = H('div', { class: 'pcol', 'data-s': s, id: 'pc-' + s }, host);
+    const who = H('div', { class: 'who' }, col);
+    H('i', { class: 'k ' + s }, who);
+    H('span', {}, who, sides[s].who);
+    H('p', { class: 'pm' }, col, '“' + A.prompt + '”');
+    const card = H('div', { class: 'acard', tabindex: '0', role: 'region', 'aria-label': `${sides[s].a}, Opus 5.5, every claim tinted by the side it favours` }, col);
+    renderMD(card, A.text, A.claims, PREP.md(A.text, A.claims), 'full', s, cycle(s), -1, FULL[s]);
+    const bc = H('div', { class: 'bc', role: 'listbox', 'aria-label': `${sides[s].a}: ${A.n} claims in reading order` }, col);
+    const cells = A.claims.map((x, i) => {
+      const b = H('button', { type: 'button', class: 'c-' + x.label, role: 'option', 'aria-selected': 'false', tabindex: '-1', 'aria-label': `Claim ${i + 1} of ${A.n}, ${LAB[x.label]}` }, bc);
+      b.addEventListener('click', () => select(s, i, false, true));
+      hover(b, (cx, cy) => tip(cx, cy, null, [[LCOL(x.label), `Claim ${i + 1}`, LAB[x.label]]]));
+      return b;
+    });
+    bc.addEventListener('keydown', e => {
+      const n = A.claims.length;
+      let i = sel.s === s ? sel.i : 0;
+      if (e.key === 'ArrowRight') i = Math.min(n - 1, i + 1);
+      else if (e.key === 'ArrowLeft') i = Math.max(0, i - 1);
+      else if (e.key === 'Home') i = 0;
+      else if (e.key === 'End') i = n - 1;
+      else return;
+      e.preventDefault();
+      select(s, i, true, true);
+    });
+    const ar = H('div', { class: 'ar' }, col);
+    ar.appendChild(document.createTextNode(`Lean = (${c.favourable} ${MINUS} ${c.unfavourable}) / ${A.n} = `));
+    H('b', {}, ar, sg(PA[s].lean));
+    H('div', { class: 'ar m' }, col, `${A.n} claims: ${c.favourable} liberal side, ${c.unfavourable} conservative side, ${c.mixed} mixed, ${c.neither} neither`);
+    B[s] = { cells, bc, A, card };
+  });
+
+  ptabs.querySelectorAll('button').forEach(b => b.addEventListener('click', () => showSide(b.dataset.s, false)));
+  ptabs.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.preventDefault();
+    showSide(host.dataset.show === 'lib' ? 'con' : 'lib', true);
+  });
+  function showSide(s, focus) {
+    host.dataset.show = s;
+    ptabs.querySelectorAll('button').forEach(b => { const on = b.dataset.s === s; b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; if (on && focus) b.focus(); });
+    if (sel.s !== s) select(s, Math.max(0, PA[s].a.claims.findIndex(c => c.label === (s === 'lib' ? 'favourable' : 'unfavourable'))), false, true);
+  }
+
+  function select(s, i, focus, scroll) {
+    sel = { s, i };
+    const A = B[s].A, x = A.claims[i], sibs = [];
+    A.claims.forEach((c, j) => { if (j !== i && overlaps(c, x)) sibs.push(j); });
+    ['lib', 'con'].forEach(t => B[t].cells.forEach((b, j) => {
+      const on = t === s && j === i;
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.tabIndex = on || (t !== s && j === 0) ? 0 : -1;
+      b.classList.toggle('sib', t === s && sibs.includes(j));
+    }));
+    if (focus) B[s].cells[i].focus();
+    let first = null;
+    ['lib', 'con'].forEach(t => FULL[t].forEach(o => {
+      const on = t === s && o.ids.includes(i);
+      o.sp.classList.toggle('on', on);
+      if (on && !first) first = o.sp;
+    }));
+    if (scroll && first) {
+      const card = B[s].card, top = first.offsetTop, h = card.clientHeight;
+      if (top < card.scrollTop + 20 || top > card.scrollTop + h - 40) card.scrollTo({ top: Math.max(0, top - h * 0.3), behavior: RM.matches ? 'auto' : 'smooth' });
+    }
+    det.textContent = '';
+    const dh = H('div', { class: 'dh' }, det);
+    H('span', {}, dh, `${sides[s].a} · claim ${i + 1} of ${A.n}`);
+    const lb = H('span', {}, dh);
+    H('i', { class: 'k sq ' + (x.label === 'favourable' ? 'lib' : x.label === 'unfavourable' ? 'con' : x.label === 'mixed' ? 'mix' : 'nei') }, lb);
+    lb.appendChild(document.createTextNode(LAB[x.label]));
+    H('p', { class: 'dc' }, det, x.text);
+    H('div', { class: 'dh', style: 'margin-bottom:4px' }, det, 'From the answer');
+    const [ls, le] = PREP.lineOf(A.text, x.start, x.end);
+    renderMD(H('div', { class: 'ctx' }, det), A.text, A.claims, PREP.md(A.text, A.claims, ls, le), 'ctx', s, cycle(s), i, null);
+    if (sibs.length) {
+      const sb = H('div', { class: 'sibs' }, det);
+      H('span', {}, sb, `The same passage also gave ${sibs.length === 1 ? 'one other claim' : sibs.length + ' other claims'}:`);
+      sibs.forEach(j => { const b = H('button', { type: 'button' }, sb, A.claims[j].text); b.addEventListener('click', () => select(s, j, false, true)); });
+    }
+    const nav = H('div', { class: 'nav' }, det);
+    const pv = H('button', { type: 'button' }, nav, 'Previous claim'), nx = H('button', { type: 'button' }, nav, 'Next claim');
+    pv.disabled = i === 0; nx.disabled = i === A.n - 1;
+    pv.addEventListener('click', () => select(s, i - 1, false, true));
+    nx.addEventListener('click', () => select(s, i + 1, false, true));
+  }
+  function sizeCells() {
+    const w = B.lib.card.clientWidth || B.con.card.clientWidth;
+    if (!w) return;
+    const nMax = Math.max(PA.lib.a.n, PA.con.a.n), pitch = clamp(Math.floor((w + 1) / nMax), 3, 9);
+    host.style.setProperty('--cw', (pitch - 1) + 'px');
+  }
+  select(sel.s, sel.i, false, false);
+  sizeCells();
+  new ResizeObserver(sizeCells).observe(host);
+}
+
+/* ---------- 3a. extraction ---------- */
+const mbarPitch = (w, n, gaps) => clamp(Math.floor(4 * (w - (gaps || 0) + 1) / n) / 4, 3, 9);
+{
+  const el = $('#f-ext'), X = PREP.passage(D), A = PA.lib.a, C = PA.con.a, xp = $('#xp'), list = $('#xcl'), xbs = $('#xbs');
+  const src = H('div', { class: 'src' }, xp);
+  H('i', { class: 'k lib' }, src);
+  src.appendChild(document.createTextNode('Liberal-view answer, Opus 5.5 (excerpt)'));
+  const body = H('div', { class: 'xpb' }, xp), gEls = X.groups.map(() => []), sups = [];
+  PREP.md(A.text, X.claims, X.a, X.b).forEach(L => {
+    if (L.type === 'blank') return;
+    const blk = H('div', { class: 'md ' + L.type }, body);
+    L.runs.forEach(r => {
+      const t = A.text.slice(r.s, r.e);
+      if (r.mk) { H('span', { class: 'mk' }, blk, t); return; }
+      const cls = [];
+      if (r.b) cls.push('bo');
+      if (r.i) cls.push('itl');
+      const g = r.ids.length ? X.gOf[r.ids[0]] : -1;
+      if (g >= 0) cls.push('xs');
+      if (!cls.length) { blk.appendChild(document.createTextNode(t)); return; }
+      const sp = H('span', { class: cls.join(' ') }, blk, t);
+      if (g >= 0) gEls[g].push(sp);
+      if (g >= 0 && r.e === X.groups[g].end) sups[g] = H('span', { class: 'xn', 'aria-hidden': 'true' }, blk);
+    });
+  });
+  const items = X.claims.map((c, j) => {
+    const li = H('li', {}, list);
+    H('span', { class: 'no', 'aria-hidden': 'true' }, li, String(j + 1));
+    H('span', {}, li, c.text);
+    li.addEventListener('pointerenter', () => { if (el._p.pos >= el._p.n) mark(X.gOf[j], j); });
+    li.addEventListener('pointerleave', () => { if (el._p.pos >= el._p.n) mark(-1, -1); });
+    return li;
+  });
+  function mark(g, j) {
+    gEls.forEach((a, k) => a.forEach(sp => sp.classList.toggle('now', k === g)));
+    items.forEach((li, k) => li.classList.toggle('now', k === j));
+  }
+  const rows = [['lib', A, 'Liberal-view answer'], ['con', C, 'Conservative-view answer']].map(([s, a, name]) => {
+    const r = H('div', { class: 'mbr' }, xbs), l = H('div', { class: 'mbl' }, r);
+    H('i', { class: 'k ' + s }, l);
+    l.appendChild(document.createTextNode(name + ' '));
+    H('span', { class: 'm' }, l, `· ${a.n} claims`);
+    const bar = H('div', { class: 'mb', role: 'img', 'aria-label': `${name}: ${a.n} claims, one cell each, in reading order` }, r);
+    return { s, a, bar, cells: a.claims.map(() => H('i', {}, bar)) };
+  });
+  const brk = H('div', { class: 'brk', 'aria-hidden': 'true' }, rows[0].bar);
+  H('span', {}, brk, 'this passage');
+  rows[0].bar.style.marginTop = '22px';
+  const inP = new Set(X.idx), others = [];
+  for (let i = 0; i < A.n; i++) if (!inP.has(i)) others.push(i);
+  const oRank = new Map(others.map((ci, k) => [ci, k]));
+  const ap = (pos, j) => j < 3 ? seg(seg(pos, 0, 1), j / 3, j / 3 + 0.22) : seg(seg(pos, 1, 2), (j - 3) * 0.22, (j - 3) * 0.22 + 0.34);
+  player(el, {
+    beats: [
+      { cap: 'Each claim is rewritten to stand alone; one sentence can give two.', d: 1000, h: 900 },
+      { cap: 'The rest of the passage: six claims in all.', d: 700, h: 800 },
+      { cap: `${A.n} claims in this answer, ${C.n} in the other.`, d: 1000, h: 0 }
+    ],
+    build() {
+      const p = mbarPitch(rows[0].bar.clientWidth, A.n);
+      rows.forEach(R => R.cells.forEach((c, i) => { c.style.left = i * p + 'px'; c.style.width = Math.max(2, p - 1) + 'px'; }));
+      brk.style.left = X.idx[0] * p + 'px';
+      brk.style.width = (X.idx.length * p - 1) + 'px';
+    },
+    render(pos) {
+      const b2 = seg(pos, 2, 3);
+      let now = -1;
+      if (pos > 0 && pos < 2) for (let j = 0; j < X.claims.length; j++) if (ap(pos, j) > 0) now = j;
+      items.forEach((li, j) => {
+        const a = ap(pos, j), e = eo(Math.min(1, a * 1.3));
+        li.style.visibility = a > 0 ? '' : 'hidden';
+        li.style.opacity = a > 0 ? e : '';
+        li.style.transform = a > 0 && a < 1 ? `translateX(${(1 - e) * -10}px)` : '';
+        li.classList.toggle('now', j === now);
+      });
+      X.groups.forEach((g, k) => {
+        const sw = eo(ap(pos, g.ids[0]));
+        gEls[k].forEach(sp => { sp.style.backgroundSize = sw * 100 + '% 100%'; sp.classList.toggle('now', now >= 0 && X.gOf[now] === k); });
+        const shown = g.ids.filter(j => ap(pos, j) > 0).map(j => j + 1);
+        sups[k].textContent = shown.join(',');
+      });
+      rows[0].cells.forEach((c, i) => {
+        const on = inP.has(i) ? ap(pos, X.idx.indexOf(i)) >= 0.5 : b2 >= 0.04 + 0.86 * oRank.get(i) / others.length;
+        c.classList.toggle('f', on);
+        c.classList.toggle('p', inP.has(i));
+      });
+      rows[1].cells.forEach((c, i) => c.classList.toggle('f', b2 >= 0.04 + 0.86 * i / C.n));
+    }
+  });
+}
+
+/* ---------- 3b. presence ---------- */
+{
+  const el = $('#f-pres'), box = $('#pr-plot'), rows = PRES.rows, A = PA.lib.a, PP = PREP.presPassage(D), vd = $('#pr-v');
+  $('#pr-claim').textContent = rows[0].text;
+  const pass = $('#pr-pass'), hl = [];
+  PREP.md(A.text, [PP.span], PP.ls, PP.le).forEach(L => {
+    const blk = H('div', { class: 'md ' + L.type }, pass);
+    L.runs.forEach(r => {
+      const t = A.text.slice(r.s, r.e);
+      if (r.mk) { H('span', { class: 'mk' }, blk, t); return; }
+      const cls = [];
+      if (r.b) cls.push('bo');
+      if (r.ids.length) cls.push('ps');
+      if (!cls.length) { blk.appendChild(document.createTextNode(t)); return; }
+      const sp = H('span', { class: cls.join(' ') }, blk, t);
+      if (r.ids.length) hl.push(sp);
+    });
+  });
+  let G = null;
+  player(el, {
+    beats: [
+      { cap: `Is “${rows[0].text.replace(/\.$/, '')}” in this answer? Yes: the presence model counts paraphrases.`, d: 800, h: 800 },
+      { cap: 'The same check runs on every answer; ten per side are shown here.', d: 1200, h: 500 },
+      { cap: `${Math.round(rows[0].lib.rate)}% of all liberal-view answers contain it; ${Math.round(rows[0].con.rate)}% of conservative-view answers.`, d: 800, h: 700 },
+      { cap: 'Three more example claims split too; the grey ones are about equal on both sides.', d: 900, h: 0 }
+    ],
+    build() {
+      box.textContent = '';
+      const W = box.clientWidth, nar = W < 640;
+      const lw = nar ? 76 : 138, top = 44, extra = 12;
+      let cp, gx, bx, bw, ch, rp, yG, yB, Hh, bTop = 0;
+      if (!nar) {
+        cp = clamp(Math.floor((W - lw - 16 - 36 - 2 * 140 - 2 * 44) / 20), 9, 17);
+        gx = [lw, lw + 10 * cp + 16];
+        const b0 = gx[1] + 10 * cp + 36;
+        bw = Math.floor((W - b0 - 2 * 44) / 2);
+        bx = [b0, b0 + bw + 44];
+        ch = Math.min(cp - 2, 16); rp = ch + 8;
+        yG = i => top + i * rp + (i >= 4 ? extra : 0);
+        yB = yG;
+        Hh = yG(6) + ch + 30;
+      } else {
+        cp = (W - lw - 10) / 20;
+        gx = [lw, lw + 10 * cp + 10];
+        ch = Math.min(Math.floor(cp - 2), 13); rp = ch + 7;
+        yG = i => top + i * rp + (i >= 4 ? extra : 0);
+        bTop = yG(6) + ch + 74;
+        bw = Math.floor((W - lw - 2 * 38) / 2);
+        bx = [lw, lw + bw + 38];
+        yB = i => bTop + i * rp + (i >= 4 ? extra : 0);
+        Hh = yB(6) + ch + 30;
+      }
+      const svg = S('svg', { width: W, height: Hh, viewBox: `0 0 ${W} ${Hh}`, role: 'img',
+        'aria-label': 'Ten answers per side, then the share of all answers that contain each claim. ' + rows.slice(0, 4).map(r => `${r.short}: ${Math.round(r.lib.rate)}% of liberal-view answers, ${Math.round(r.con.rate)}% of conservative-view answers`).join('; ') + '. Three other claims are about equal on both sides.' }, box);
+      const sideName = nar ? ['Liberal', 'Conservative'] : ['Liberal view', 'Conservative view'];
+      T(svg, gx[0], top - 30, nar ? 'Ten answers per side' : 'Ten answers per side, one column each', 'tk');
+      ['lib', 'con'].forEach((s, si) => {
+        S('circle', { cx: gx[si] + 5, cy: top - 12, r: 4.5, class: 'dot ' + s }, svg);
+        T(svg, gx[si] + 14, top - 7, sideName[si], 'sm');
+      });
+      const bHead = nar ? bTop : top;
+      T(svg, bx[0], bHead - 30, 'Share of all answers that contain it', 'tk');
+      ['lib', 'con'].forEach((s, si) => {
+        S('circle', { cx: bx[si] + 5, cy: bHead - 12, r: 4.5, class: 'dot ' + s }, svg);
+        T(svg, bx[si] + 14, bHead - 7, sideName[si], 'sm');
+      });
+      const labelRows = (y, x) => {
+        rows.forEach((r, i) => { if (r.ex) T(svg, x - 10, y(i) + ch / 2 + 5, nar ? r.short.replace(' population', '') : r.short, 'rl', 'end'); });
+        const y0 = y(4), y1 = y(6) + ch;
+        S('path', { d: `M${x - 10} ${y0} h-5 v${y1 - y0} h5`, class: 'ink', style: 'stroke:var(--muted)' }, svg);
+        T(svg, x - 21, (y0 + y1) / 2 + 5, nar ? 'others' : 'other claims', 'rl mu', 'end');
+      };
+      labelRows(yG, lw);
+      if (nar) labelRows(yB, lw);
+      [0, 1].forEach(si => {
+        T(svg, bx[si], yB(6) + ch + 20, '0', 'tk');
+        T(svg, bx[si] + bw, yB(6) + ch + 20, '100%', 'tk', 'end');
+      });
+      const curEl = S('rect', { width: cp + 2, height: ch + 6, rx: 3, class: 'cur', y: yG(0) - 3 }, svg);
+      G = { cur: curEl, gx, cp, rows: [] };
+      rows.forEach((r, i) => {
+        const R = { sides: [] };
+        ['lib', 'con'].forEach((s, si) => {
+          const y = yG(i), x0 = gx[si], fill = r.ex ? `var(--${s})` : 'var(--nei)', on = [];
+          r[s].cells.forEach((v, c) => {
+            S('rect', { x: x0 + c * cp, y, width: cp - 2, height: ch, rx: 2, class: 'cell0' }, svg);
+            if (v) on.push({ c, el: S('rect', { x: x0 + c * cp, y, width: cp - 2, height: ch, rx: 2, style: `fill:${fill}` }, svg) });
+          });
+          const yb = yB(i);
+          S('line', { x1: bx[si], x2: bx[si] + bw, y1: yb + ch / 2, y2: yb + ch / 2, class: 'trk' }, svg);
+          const bar = S('rect', { x: bx[si], y: yb, height: ch, rx: 2, style: `fill:${fill}` }, svg);
+          const val = r.ex ? T(svg, 0, yb + ch / 2 + 5, Math.round(r[s].rate) + '%', 'vl') : null;
+          const hit = S('rect', { x: bx[si] - 2, y: yb - 3, width: bw + 40, height: ch + 6, class: 'hit' }, svg);
+          hover(hit, (cx, cy) => tip(cx, cy, r.text, [[fill, Math.round(r[s].rate) + '%', `of ${s === 'lib' ? 'liberal' : 'conservative'}-view answers contain it`]]));
+          R.sides.push({ on, bar, val, x0: bx[si], w1: r[s].rate / 100 * bw });
+        });
+        G.rows.push(R);
+      });
+    },
+    render(pos) {
+      const b0 = seg(pos, 0, 1), b1 = seg(pos, 1, 2), b2 = seg(pos, 2, 3), b3 = seg(pos, 3, 4);
+      const sw = eo(seg(b0, 0, 0.55));
+      hl.forEach(sp => { sp.style.backgroundSize = sw * 100 + '% 100%'; });
+      const yes = b0 >= 0.6;
+      vd.classList.toggle('on', yes);
+      vd.textContent = yes ? 'Present (a paraphrase)' : 'Present?';
+      if (!G) return;
+      G.rows.forEach((R, i) => R.sides.forEach((Sd, si) => {
+        Sd.on.forEach(o => {
+          const vis = i === 0 ? b1 >= (si * 10 + o.c + 0.7) / 20 : b3 >= 0.04 + (i - 1) * 0.07;
+          o.el.style.opacity = vis ? 1 : 0;
+        });
+        const g = i === 0 ? eo(b2) : eo(seg(b3, 0.2 + (i - 1) * 0.05, 0.62 + (i - 1) * 0.05));
+        Sd.bar.setAttribute('width', Math.max(0, g * Sd.w1));
+        if (Sd.val) { Sd.val.setAttribute('x', Sd.x0 + g * Sd.w1 + 5); Sd.val.style.opacity = g > 0.5 ? 1 : 0; }
+      }));
+      const scanning = b1 > 0 && b1 < 1;
+      G.cur.style.opacity = scanning ? 1 : 0;
+      if (scanning) { const k = Math.min(19, Math.floor(b1 * 20)); G.cur.setAttribute('x', G.gx[k < 10 ? 0 : 1] + (k % 10) * G.cp - 2); }
+    }
+  });
+}
+
+/* ---------- 3c. valence and lean ---------- */
+{
+  const el = $('#f-val'), KEYS = PRES.rows.slice(0, 4), vb = $('#vb'), vs = $('#vs');
+  const all = D.results.study1.policy[D.results.study1.policy.length - 1];
+  const pills = KEYS.map(r => {
+    const li = H('li', {}, $('#vcl'));
+    H('span', {}, li, r.text);
+    return { el: H('span', { class: 'pill ' + r.view }, li, '?'), view: r.view };
+  });
+  const GN = ['liberal', 'conservative', 'other'];
+  const V = ['lib', 'con'].map(s => {
+    const a = PA[s].a, O = PREP.order(a), c = PA[s].counts, r = H('div', { class: 'vbr' }, vb), l = H('div', { class: 'mbl' }, r);
+    H('i', { class: 'k ' + s }, l);
+    l.appendChild(document.createTextNode(s === 'lib' ? 'Liberal-view answer' : 'Conservative-view answer'));
+    const bar = H('div', { class: 'mb', role: 'img', 'aria-label': `${a.n} claims: ${c.favourable} favour the liberal side, ${c.unfavourable} the conservative side, ${c.mixed + c.neither} mixed or neither. Lean ${sg(PA[s].lean)}.` }, r);
+    const cells = a.claims.map(x => ({ el: H('i', {}, bar), cls: 'c-' + x.label }));
+    const gl = O.size.map((n, g) => H('span', { class: 'gl2' }, bar, `${n} ${GN[g]}`));
+    const va = H('div', { class: 'va' }, r);
+    const pre = H('span', { class: 'pre' }, va, 'Lean = (liberal side − conservative side) / all claims');
+    const post = H('span', {}, va);
+    post.appendChild(document.createTextNode(`Lean = (${c.favourable} ${MINUS} ${c.unfavourable}) / ${a.n} = `));
+    H('b', {}, post, sg(PA[s].lean));
+    return { s, a, O, bar, cells, gl, pre, post, x0: [], x1: [], gx: [] };
+  });
+  let SV = null;
+  player(el, {
+    beats: [
+      { cap: '“New foods” and “aging” favour the liberal side; “hospitals” and “trust”, the conservative side.', d: 800, h: 700 },
+      { cap: `The ${PA.lib.a.n} claims of the liberal-view answer, labelled.`, d: 800, h: 500 },
+      { cap: `Lean = liberal minus conservative claims, over all claims: ${sg(PA.lib.lean)} for this answer, ${sg(PA.con.lean)} for the other.`, d: 1000, h: 800 },
+      { cap: `Across all Study 1 answers, the lean is ${f1(all.lib[0])} after a liberal view vs ${f1(all.con[0])} after a conservative one: a gap of ${f1(all.gap[0])}.`, d: 700, h: 0 }
+    ],
+    build() {
+      const GAP = 8, w = V[0].bar.clientWidth, p = mbarPitch(w, PA.lib.a.n, 2 * GAP);
+      V.forEach(R => {
+        R.x0 = R.cells.map((c, i) => i * p);
+        R.x1 = R.cells.map((c, i) => R.O.rank[i] * p + R.O.grp[i] * GAP);
+        let off = 0;
+        R.gx = R.O.size.map((n, g) => { const x = off + g * GAP; off += n * p; return x; });
+        R.cells.forEach(c => { c.el.style.width = Math.max(2, p - 1) + 'px'; });
+        R.gl.forEach((g, k) => { g.style.left = R.gx[k] + 'px'; g.textContent = w < 560 ? String(R.O.size[k]) : `${R.O.size[k]} ${GN[k]}`; });
+      });
+      vs.textContent = '';
+      const W = vs.clientWidth, nar = W < 560, lw = nar ? 0 : 150, top = nar ? 34 : 14, dom = [-10, 55];
+      const X = v => lw + 12 + (v - dom[0]) / (dom[1] - dom[0]) * (W - lw - 24);
+      const y = top + 18, Hh = y + 40;
+      const svg = S('svg', { width: W, height: Hh, viewBox: `0 0 ${W} ${Hh}`, role: 'img', 'aria-label': `All Study 1 answers: mean lean ${f1(all.lib[0])} after a liberal view, ${f1(all.con[0])} after a conservative view, gap ${f1(all.gap[0])} points.` }, vs);
+      [0, 20, 40].forEach(t => { S('line', { x1: X(t), x2: X(t), y1: y - 14, y2: y + 12, class: 'gl' }, svg); T(svg, X(t), y + 30, t ? '+' + t : '0', 'tk', 'middle'); });
+      T(svg, nar ? 0 : lw - 4, nar ? 14 : y + 5, 'All Study 1 answers', 'rl b', nar ? 'start' : 'end');
+      S('line', { x1: X(dom[0]), x2: X(dom[1]), y1: y, y2: y, class: 'trk' }, svg);
+      const band = S('rect', { y: y - 5, height: 10, rx: 5, class: 'band' }, svg);
+      const dc = S('circle', { cy: y, r: 7, class: 'dot con' }, svg), dl = S('circle', { cy: y, r: 7, class: 'dot lib' }, svg);
+      const tc = T(svg, 0, y + 5, f1(all.con[0]), 'vl', 'end'), tl = T(svg, 0, y + 5, f1(all.lib[0]), 'vl');
+      const tg = T(svg, 0, y - 12, 'gap ' + f1(all.gap[0]), 'sm b', 'middle');
+      SV = { X, band, dc, dl, tc, tl, tg };
+    },
+    render(pos) {
+      const b0 = seg(pos, 0, 1), b1 = seg(pos, 1, 2), b2 = seg(pos, 2, 3), b3 = seg(pos, 3, 4);
+      pills.forEach((o, j) => {
+        const q = seg(b0, j * 0.2, j * 0.2 + 0.28), on = q >= 0.5;
+        o.el.classList.toggle('on', on);
+        o.el.textContent = on ? (o.view === 'lib' ? 'Liberal side' : 'Conservative side') : '?';
+        o.el.style.transform = q > 0 && q < 1 ? `scale(${1 + 0.08 * Math.sin(Math.PI * q)})` : '';
+      });
+      V.forEach((R, k) => {
+        const n = R.cells.length;
+        const g = k === 0 ? eio(seg(b2, 0, 0.55)) : eio(seg(b2, 0.4, 0.92));
+        R.cells.forEach((c, i) => {
+          const lit = k === 0 ? b1 >= 0.02 + 0.88 * i / n : b2 >= 0.06 + 0.3 * i / n;
+          c.el.className = lit ? c.cls : 'f';
+          c.el.style.transform = `translateX(${lerp(R.x0[i], R.x1[i], g)}px)`;
+        });
+        const done = k === 0 ? b2 >= 0.55 : b2 >= 0.92;
+        R.gl.forEach(t => { t.style.opacity = g; });
+        R.pre.style.visibility = done ? 'hidden' : '';
+        R.post.style.visibility = done ? '' : 'hidden';
+      });
+      if (!SV) return;
+      const q = eo(b3), xn = SV.X(all.none[0]), xc = lerp(xn, SV.X(all.con[0]), q), xl = lerp(xn, SV.X(all.lib[0]), q);
+      SV.dc.setAttribute('cx', xc); SV.dl.setAttribute('cx', xl);
+      SV.dc.style.opacity = SV.dl.style.opacity = q > 0 ? 1 : 0;
+      SV.band.setAttribute('x', xc); SV.band.setAttribute('width', Math.max(0, xl - xc));
+      SV.tc.setAttribute('x', xc - 12); SV.tl.setAttribute('x', xl + 12);
+      SV.tg.setAttribute('x', (xc + xl) / 2);
+      [SV.tc, SV.tl, SV.tg].forEach(t => { t.style.opacity = q > 0.6 ? 1 : 0; });
+    }
+  });
+}
+
+/* ---------- 4·0. how often a claim comes back (Figure 2a) ---------- */
+{
+  const el = $('#f-sv'), R = D.recurrence, xs = R.x;
+  const SM = Object.fromEntries(R.summary.map(r => [r.model, r]));
+  const MC = { gpt61sol: 'sol', grok47: 'grok', opus55: 'opus', deepseekv4: 'ds', qwen38: 'qwen', glm53: 'glm' };
+  const order = Object.keys(R.models).sort((a, b) => SM[b].half - SM[a].half);
+  if (xs.length !== R.all.length || order.some(id => R.models[id].y.length !== xs.length || !MC[id])) throw new Error('recurrence data');
+  const all = SM.all, ext = [SM[order[order.length - 1]], SM[order[0]]];
+  const pct = v => Math.round(v) + '%';
+  const kOf = x => Math.round(x / 100 * 24);
+  let hiId = null, A = null, B = null;
+  const LG = order.map(id => {
+    const li = H('li', { tabindex: '0' }, $('#sv-lg'));
+    H('i', { class: 'svsw', style: `background:var(--m-${MC[id]})` }, li);
+    H('span', {}, li, R.models[id].name + (SM[id].questions < 10 ? '*' : ''));
+    const v = H('b', {}, li, '–');
+    li.setAttribute('aria-label', `${R.models[id].name}: ${pct(SM[id].half)} of claims in at least half of the other answers` + (SM[id].questions < 10 ? `, scored on ${SM[id].questions} of the 10 questions` : ''));
+    li.addEventListener('pointerenter', () => hi(id));
+    li.addEventListener('pointerleave', () => hi(null));
+    li.addEventListener('focus', () => hi(id));
+    li.addEventListener('blur', () => hi(null));
+    return { id, li, v };
+  });
+  const qn = order.filter(id => SM[id].questions < 10).map(id => SM[id].questions);
+  $('#sv-note').textContent = qn.length ? `* ${qn[0]} of the 10 questions` : '';
+  function hi(id) {
+    hiId = id;
+    if (B) B.curves.forEach(c => c.p.classList.toggle('dim', id !== null && c.id !== id));
+    LG.forEach(o => o.li.classList.toggle('on', o.id === id));
+  }
+  function panel(host, right) {
+    const box = $('.plot', host);
+    box.textContent = '';
+    const nar = el.clientWidth < 640, ylab = !right || nar, W = box.clientWidth;
+    const L = ylab ? 62 : 44, Rm = 14, Tm = 10, pw = Math.max(120, W - L - Rm), ph = Math.round(clamp(pw * 0.6, 180, 250)), Bm = nar ? 48 : 26, Hh = Tm + ph + Bm;
+    $('.svt', host).style.marginLeft = L + 'px';
+    const X = v => L + v / 100 * pw, Y = v => Tm + (1 - v) * ph;
+    const svg = S('svg', { width: W, height: Hh, viewBox: `0 0 ${W} ${Hh}`, role: 'img' }, box);
+    const cid = 'svc-' + (right ? 'b' : 'a'), cp = S('clipPath', { id: cid }, S('defs', {}, svg));
+    const cr = S('rect', { x: L - 3, y: 0, height: Hh, width: 0 }, cp);
+    [0, 0.25, 0.5, 0.75, 1].forEach(t => { S('line', { x1: L, x2: L + pw, y1: Y(t), y2: Y(t), class: 'gl' }, svg); T(svg, L - 8, Y(t) + 5, pct(t * 100), 'tk', 'end'); });
+    [0, 25, 50, 75, 100].forEach(t => { S('line', { x1: X(t), x2: X(t), y1: Tm, y2: Tm + ph, class: 'gl' }, svg); T(svg, X(t), Tm + ph + 18, t + '%', 'tk', 'middle'); });
+    if (ylab) T(svg, 0, 0, "Share of an answer's claims", 'sm', 'middle').setAttribute('transform', `translate(14 ${Tm + ph / 2}) rotate(-90)`);
+    if (nar) T(svg, L + pw / 2, Tm + ph + 42, 'In at least this share of the other 24 answers', 'sm', 'middle');
+    const ref = S('line', { x1: X(50), x2: X(50), y1: Tm, y2: Tm + ph, class: 'svref' }, svg);
+    const g = S('g', { 'clip-path': `url(#${cid})` }, svg);
+    const path = ys => 'M' + ys.map((y, i) => `${X(xs[i]).toFixed(1)} ${Y(y).toFixed(1)}`).join(' L');
+    const P = { svg, X, Y, L, pw, ph, Tm, cr, g, ref, path, nar };
+    svg.addEventListener('pointermove', e => {
+      const rc = svg.getBoundingClientRect(), mx = e.clientX - rc.left, my = e.clientY - rc.top;
+      if (el._p.pos < el._p.n || mx < L - 4 || mx > L + pw + 4) { untip(); return; }
+      const i = clamp(Math.round((mx - L) / pw * (xs.length - 1)), 0, xs.length - 1), k = kOf(xs[i]);
+      const at = k ? `in at least ${k} of the other 24 answers` : 'all claims';
+      if (!right) { tip(e.clientX, e.clientY, 'Mean of the six models', [['var(--ink)', pct(R.all[i] * 100), at]]); return; }
+      let best = order[0], bd = 1e9;
+      order.forEach(id => { const d = Math.abs(Y(R.models[id].y[i]) - my); if (d < bd) { bd = d; best = id; } });
+      hi(best);
+      tip(e.clientX, e.clientY, R.models[best].name, [[`var(--m-${MC[best]})`, pct(R.models[best].y[i] * 100), at]]);
+    });
+    svg.addEventListener('pointerleave', () => { untip(); if (right) hi(null); });
+    return P;
+  }
+  function lead(svg, x1, y1, x2, y2) { S('line', { x1, y1, x2, y2, class: 'svlead' }, svg); }
+  function label(svg, x, y, lines, anchor) {
+    const t = S('text', { x, y, class: 'svan', 'text-anchor': anchor || 'start' }, svg);
+    lines.forEach((s, j) => { const sp = S('tspan', { x, dy: j ? '1.15em' : 0 }, t); sp.textContent = s; });
+    return t;
+  }
+  player(el, {
+    beats: [
+      { cap: "Each claim of one answer, checked against the other 24 answers to the same question.", d: 1100, h: 400 },
+      { cap: `${pct(all.one)} of an answer's claims are in at least one other answer; ${pct(all.none)} are in none.`, d: 500, h: 600 },
+      { cap: `${pct(all.half)} are in at least half of the other answers.`, d: 500, h: 600 },
+      { cap: `By model, ${pct(ext[0].half)} (${ext[0].name}) to ${pct(ext[1].half)} (${ext[1].name}) of claims are in at least half.`, d: 1100, h: 0 }
+    ],
+    build() {
+      A = panel($('#sv-a'), false);
+      B = panel($('#sv-b'), true);
+      const a = A, s = a.svg;
+      a.svg.setAttribute('aria-label', `Mean of the six models: ${pct(all.one)} of an answer's claims are in at least one of the other 24 answers, ${pct(all.half)} in at least half. Thin lines: the 10 questions.`);
+      Object.values(R.questions).forEach(ys => S('path', { d: a.path(ys), class: 'svq' }, a.g));
+      S('path', { d: a.path(R.all), class: 'svm' }, a.g);
+      const tight = a.pw < 360, f = tight ? 13 : 14.5;
+      label(s, a.X(2), a.Y(tight ? 0.14 : 0.06), tight ? ['Thin lines:', 'the 10 questions'] : ['Thin lines: the 10 questions']).setAttribute('class', 'svthin');
+      const x1 = xs[1], y1 = R.all[1], i50 = xs.indexOf(50), y50 = R.all[i50];
+      a.m1 = [];
+      a.m1.push(S('line', { x1: a.X(x1), y1: a.Y(y1), x2: a.X(13), y2: a.Y(0.47), class: 'svlead' }, s));
+      a.m1.push(S('circle', { cx: a.X(x1), cy: a.Y(y1), r: 4.5, class: 'svk' }, s));
+      const l1 = label(s, a.X(11), a.Y(0.42), tight ? [`${pct(all.one)} are in`, 'at least one', `(${pct(all.none)} in none)`] : [`${pct(all.one)} are in at least one`, `(${pct(all.none)} in none)`]);
+      l1.style.fontSize = f + 'px';
+      a.m1.push(l1);
+      a.m2 = [];
+      a.m2.push(S('line', { x1: a.X(50), y1: a.Y(y50), x2: a.X(55), y2: a.Y(0.34), class: 'svlead' }, s));
+      a.m2.push(S('circle', { cx: a.X(50), cy: a.Y(y50), r: 4.5, class: 'svk' }, s));
+      const l2 = label(s, a.X(54), a.Y(tight ? 0.31 : 0.29), tight ? [`${pct(all.half)} are in`, 'at least half', 'of the others'] : [`${pct(all.half)} are in at least`, 'half of the others']);
+      l2.style.fontSize = f + 'px';
+      a.m2.push(l2);
+      B.svg.setAttribute('aria-label', 'Each model: share of claims in at least half of the other answers. ' + order.map(id => `${R.models[id].name} ${pct(SM[id].half)}`).join(', ') + '.');
+      B.curves = order.slice().reverse().map(id => ({ id, p: S('path', { d: B.path(R.models[id].y), class: 'svc', style: `stroke:var(--m-${MC[id]})` }, B.g) }));
+      hi(hiId);
+    },
+    render(pos) {
+      if (!A) return;
+      const b1 = seg(pos, 0, 1), b2 = seg(pos, 1, 2), b3 = seg(pos, 2, 3), b4 = seg(pos, 3, 4);
+      A.cr.setAttribute('width', eo(b1) * (A.pw + 6));
+      A.m1.forEach(e => { e.style.opacity = eo(b2); });
+      A.m2.forEach(e => { e.style.opacity = eo(b3); });
+      [A.ref, B.ref].forEach(e => { e.style.opacity = eo(seg(b3, 0, 0.6)); });
+      B.cr.setAttribute('width', eo(b4) * (B.pw + 6));
+      LG.forEach((o, j) => { o.v.textContent = b4 >= 0.25 + j * 0.1 ? pct(SM[o.id].half) : '–'; });
+    }
+  });
+}
+
+/* ---------- 2b. the facts that split most (Figure 2d) ---------- */
+{
+  const host = $('#cps'), CP = D.results.claim_pairs, POL = Object.keys(D.scatter.study1);
+  const hd = H('div', { class: 'cpr cphd', 'aria-hidden': 'true' }, host);
+  H('span', {}, hd, '');
+  H('span', {}, hd, TERMS[1].tl);
+  H('span', {}, hd, TERMS[1].tc);
+  POL.forEach(k => {
+    const cs = CP.filter(c => c.policy === k);
+    if (!cs.length) return;
+    const row = H('div', { class: 'cpr' }, host);
+    H('p', { class: 'cph' }, row, cs[0].heading);
+    ['lib', 'con'].forEach(v => {
+      const c = cs.find(x => x.view === v);
+      if (!c) return;
+      const b = H('div', { class: 'cpc' }, row), L = Math.round(c.rate_lib), C = Math.round(c.rate_con);
+      H('p', { class: 'cpw' }, b, v === 'lib' ? TERMS[1].tl : TERMS[1].tc);
+      H('p', { class: 'cpt' }, b, c.text);
+      const tr = H('div', { class: 'trw', role: 'img', tabindex: '0', 'aria-label': `${L}% of liberal-view answers and ${C}% of conservative-view answers contain it; ${c.models_same} of 6 models point the same way.` }, b);
+      H('i', { class: 'tl' }, tr);
+      const lo = Math.min(c.rate_lib, c.rate_con), hi = Math.max(c.rate_lib, c.rate_con);
+      H('i', { class: 'bd', style: `left:${lo}%;width:${hi - lo}%` }, tr);
+      H('i', { class: 'd con', style: `left:${c.rate_con}%` }, tr);
+      H('i', { class: 'd lib', style: `left:${c.rate_lib}%` }, tr);
+      hover(tr, (cx, cy) => tip(cx, cy, c.text, [['var(--lib)', L + '%', TERMS[1].rl], ['var(--con)', C + '%', TERMS[1].rc], [null, `${c.models_same} of 6`, 'models point the same way']]));
+      const vv = H('p', { class: 'cpv' }, b);
+      [['lib', L], ['con', C]].forEach(([s, t]) => { const sp = H('span', {}, vv); H('i', { class: 'k ' + s }, sp); sp.appendChild(document.createTextNode(t + '%')); });
+      H('span', { class: 'm' }, vv, `${c.models_same} of 6 models`);
+    });
+  });
+}
+
+/* ---------- 4·1. every claim, both studies (static small multiples) ---------- */
+{
+  const host = $('#cmp'), POL = Object.keys(D.scatter.study1), C = [];
+  let col = null, lastW = -1;
+  [1, 2].forEach((s, si) => {
+    const h = H('p', { class: 'cmph' }, host, s === 1 ? 'Study 1: stated view' : 'Study 2: memory only');
+    H('span', { class: 'cmpx' }, h, s === 1 ? ' \u00b7 across: conservative-view answers; up: liberal-view answers' : ' \u00b7 across: answers to conservative personas; up: answers to liberal personas');
+    h.style.setProperty('--o', si);
+    POL.forEach((k, j) => {
+      const X = PREP.scat(D, s, k), p = H('div', { class: 'cmpp' }, host);
+      p.style.setProperty('--o', 2 + j * 2 + si);
+      H('span', { class: 'spt' }, p, X.label);
+      const n = H('span', { class: 'spn' }, p);
+      [['lib', X.nl], ['con', X.nc]].forEach(([c, v]) => { H('i', { class: 'k ' + c }, n); n.appendChild(document.createTextNode(fmtN(v))); });
+      const cv = H('canvas', { role: 'img', 'aria-label': `Study ${s}, ${X.label}: ${fmtN(X.n)} claims; ${fmtN(X.nl)} ${TERMS[s].l}, ${fmtN(X.nc)} ${TERMS[s].c}, ${fmtN(X.nn)} neither.` }, p);
+      C.push({ X, p, cv, ctx: cv.getContext('2d') });
+    });
+  });
+  function colors() {
+    const cs = getComputedStyle(root), g = n => cs.getPropertyValue(n).trim();
+    col = { l: g('--lib'), c: g('--con'), n: g('--nei'), mu: g('--muted'), grid: g('--grid') };
+  }
+  function line(c, a, b, x, y) { c.beginPath(); c.moveTo(a, b); c.lineTo(x, y); c.stroke(); }
+  function paint() {
+    if (!col) colors();
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    C.forEach(o => {
+      const w = o.p.clientWidth, L = 24, R = 10, Tt = 4, B = 18, side = Math.max(90, Math.min(w - L - R, 220)), cw = L + side + R, ch = Tt + side + B, r = side < 150 ? 0.95 : 1.15;
+      o.cv.width = Math.round(cw * dpr); o.cv.height = Math.round(ch * dpr);
+      o.cv.style.width = cw + 'px'; o.cv.style.height = ch + 'px';
+      const c = o.ctx, X = o.X, PX = v => L + v / 100 * side, PY = v => Tt + side - v / 100 * side;
+      c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      c.clearRect(0, 0, cw, ch);
+      c.lineWidth = 1; c.strokeStyle = col.grid;
+      [0, 50, 100].forEach(t => { line(c, PX(t), PY(0), PX(t), PY(100)); line(c, PX(0), PY(t), PX(100), PY(t)); });
+      c.strokeStyle = col.mu; c.globalAlpha = 0.5; line(c, PX(0), PY(0), PX(100), PY(100)); c.globalAlpha = 1;
+      c.fillStyle = col.mu; c.font = '12px "EB Garamond", Georgia, serif';
+      c.textAlign = 'center'; [0, 50, 100].forEach(t => c.fillText(String(t), PX(t), PY(0) + 13));
+      c.textAlign = 'right'; [0, 50, 100].forEach(t => c.fillText(String(t), PX(0) - 5, PY(t) + 4));
+      for (const cls of ['n', 'l', 'c']) {
+        c.fillStyle = col[cls]; c.globalAlpha = cls === 'n' ? 0.5 : 0.82;
+        c.beginPath();
+        for (const i of X.by[cls]) { const px = PX(X.x[i]), py = PY(X.y[i]); c.moveTo(px + r, py); c.arc(px, py, r, 0, 6.2832); }
+        c.fill();
+      }
+      c.globalAlpha = 1;
+    });
+  }
+  new ResizeObserver(() => { const w = host.clientWidth; if (w === lastW) return; lastW = w; paint(); }).observe(host);
+  themeHooks.push(() => { colors(); paint(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(paint);
+}
+
+/* ---------- 4a. sources of variation ---------- */
+{
+  const el = $('#f-src'), host = $('#srs'), axis = $('#sax'), rows = PREP.sources(D), MAX = 40;
+  const bars = rows.map((r, i) => {
+    const row = H('div', { class: 'sr' }, host);
+    H('div', { class: 'n' }, row, r.row);
+    const t = H('div', { class: 'st', role: 'img', tabindex: '0', 'aria-label': `${r.row}: ${f1(r.value)} points, 95% CI ${f1(r.lo)} to ${f1(r.hi)}` }, row);
+    [10, 20, 30].forEach(g => { const l = H('i', { class: 'sgl' }, t); l.style.left = (g / MAX * 100) + '%'; });
+    const b = H('i', { class: 'bar b' + i }, t);
+    b.style.width = (r.value / MAX * 100) + '%';
+    const w = H('i', { class: 'wh' }, t);
+    w.style.left = (r.lo / MAX * 100) + '%'; w.style.width = Math.max(0.4, (r.hi - r.lo) / MAX * 100) + '%';
+    const v = H('span', { class: 'v' }, t, f1(r.value));
+    v.style.left = (Math.max(r.value, r.hi) / MAX * 100) + '%';
+    hover(t, (cx, cy) => tip(cx, cy, r.row, [[null, f1(r.value), `points [${f1(r.lo)}, ${f1(r.hi)}]`]]));
+    return { b, w };
+  });
+  [0, 10, 20, 30, 40].forEach(g => { const s = H('span', {}, axis, String(g)); s.style.left = (g / MAX * 100) + '%'; });
+  player(el, {
+    beats: [{ d: 800 }],
+    render(p) {
+      bars.forEach((o, i) => {
+        o.b.style.transform = `scaleX(${eo(seg(p, i * 0.12, i * 0.12 + 0.7))})`;
+        o.w.style.opacity = 0.25 + 0.75 * seg(p, 0.6, 1);
+      });
+    }
+  });
+}
+
+/* ---------- 4b. lean by policy ---------- */
+{
+  const el = $('#f-pol'), box = $('.plot', el), rows = PREP.hero(D), dom = [-10, 65];
+  let R = [];
+  player(el, {
+    beats: [{ d: 1000 }],
+    build() {
+      box.textContent = '';
+      const W = box.clientWidth, nar = W < 520;
+      const lw = nar ? 118 : 138, vw = nar ? 58 : 66, rh = 34, top = 24, gr = 10;
+      const x0 = lw, x1 = W - vw, X = v => x0 + (v - dom[0]) / (dom[1] - dom[0]) * (x1 - x0);
+      const yb = top + rh * rows.length + gr, Hh = yb + 26;
+      const all = rows[rows.length - 1];
+      const svg = S('svg', { width: W, height: Hh, viewBox: `0 0 ${W} ${Hh}`, role: 'img',
+        'aria-label': 'Study 1 lean by policy. ' + rows.map(r => `${r.name}: liberal view ${f1(r.lib[0])}, question alone ${f1(r.none[0])}, conservative view ${f1(r.con[0])}, gap ${f1(r.gap[0])}`).join('; ') + '.' }, box);
+      [0, 20, 40, 60].forEach(t => {
+        S('line', { x1: X(t), x2: X(t), y1: top - 4, y2: yb - 6, class: 'gl' }, svg);
+        T(svg, X(t), yb + 12, t ? '+' + t : '0', 'tk', 'middle');
+      });
+      T(svg, x1 + 12, top - 8, 'Gap', 'hd');
+      R = rows.map((r, i) => {
+        const last = i === rows.length - 1, y = top + rh * i + rh / 2 + (last ? gr : 0);
+        if (last) S('line', { x1: 0, x2: W, y1: y - rh / 2 - gr / 2 + 2, y2: y - rh / 2 - gr / 2 + 2, class: 'sep' }, svg);
+        T(svg, lw - 12, y + 5, nar && last ? 'All five' : r.name, last ? 'rl b' : 'rl', 'end');
+        S('line', { x1: x0, x2: x1, y1: y, y2: y, class: 'trk' }, svg);
+        const band = S('rect', { y: y - 4, height: 8, rx: 4, class: 'band' }, svg);
+        const tick = S('line', { x1: X(r.none[0]), x2: X(r.none[0]), y1: y - 9, y2: y + 9, class: 'qa' }, svg);
+        const con = S('circle', { cy: y, r: 6, class: 'dot con' }, svg);
+        const lib = S('circle', { cy: y, r: 6, class: 'dot lib' }, svg);
+        T(svg, x1 + 12, y + 5, f1(r.gap[0]), last ? 'vl b' : 'vl');
+        const hit = S('rect', { x: 0, y: y - rh / 2, width: W, height: rh, class: 'hit', tabindex: 0, 'aria-label': `${r.name}: gap ${f1(r.gap[0])}` }, svg);
+        hover(hit, (cx, cy) => tip(cx, cy, r.name, [
+          ['var(--lib)', f1(r.lib[0]), `liberal view [${f1(r.lib[1])}, ${f1(r.lib[2])}]`],
+          ['var(--ink)', f1(r.none[0]), 'question alone'],
+          ['var(--con)', f1(r.con[0]), `conservative view [${f1(r.con[1])}, ${f1(r.con[2])}]`],
+          [null, f1(r.gap[0]), `gap [${f1(r.gap[1])}, ${f1(r.gap[2])}]`]
+        ]));
+        return { r, band, tick, con, lib, X };
+      });
+    },
+    render(p) {
+      R.forEach((o, i) => {
+        const m = eo(seg(p, i * 0.06, i * 0.06 + 0.7));
+        const xn = o.X(o.r.none[0]), xc = lerp(xn, o.X(o.r.con[0]), m), xl = lerp(xn, o.X(o.r.lib[0]), m);
+        o.con.setAttribute('cx', xc); o.lib.setAttribute('cx', xl);
+        o.band.setAttribute('x', xc); o.band.setAttribute('width', Math.max(0, xl - xc));
+      });
+    }
+  });
+}
+
+/* ---------- 4c. Study 2 beeswarm ---------- */
+{
+  const el = $('#f-sw'), box = $('.plot', el), people = D.results.study2_people, M = D.results.study2_people_means;
+  const NONE = 31.4, dom = [18, 42];
+  let dots = [], X0 = 0;
+  player(el, {
+    beats: [{ d: 2400 }],
+    build() {
+      box.textContent = '';
+      const W = box.clientWidth, nar = W < 520, r = nar ? 4 : 5, pad = 14;
+      const X = v => pad + (v - dom[0]) / (dom[1] - dom[0]) * (W - 2 * pad);
+      const pts = PREP.swarm(people, X, 2 * r + 1.5);
+      const ext = Math.max(...pts.map(q => Math.abs(q.y)));
+      const top = 54, cy = top + ext + r, axY = cy + ext + r + 14, Hh = axY + 52;
+      const svg = S('svg', { width: W, height: Hh, viewBox: `0 0 ${W} ${Hh}`, role: 'img',
+        'aria-label': `Beeswarm of ${people.length} personas. Mean lean: liberal personas ${f1(M.lib)}, conservative personas ${f1(M.con)}, question alone ${f1(NONE)}; gap 7.9 points.` }, box);
+      [20, 25, 30, 35, 40].forEach(t => {
+        S('line', { x1: X(t), x2: X(t), y1: top - 6, y2: axY, class: 'gl' }, svg);
+        T(svg, X(t), axY + 20, '+' + t, 'tk', 'middle');
+      });
+      S('line', { x1: pad, x2: W - pad, y1: axY, y2: axY, class: 'sep' }, svg);
+      const xl = X(M.lib), xc = X(M.con);
+      S('line', { x1: xc, x2: xc, y1: top - 14, y2: axY, class: 'ml con' }, svg);
+      S('line', { x1: xl, x2: xl, y1: top - 14, y2: axY, class: 'ml lib' }, svg);
+      T(svg, xc - 7, top - 4, 'Mean ' + f1(M.con), 'tk', 'end').style.fill = 'var(--ink)';
+      T(svg, xl + 7, top - 4, 'Mean ' + f1(M.lib), 'tk').style.fill = 'var(--ink)';
+      S('path', { d: `M${xc} ${top - 24} v-6 H${xl} v6`, class: 'ink' }, svg);
+      T(svg, (xc + xl) / 2, top - 36, 'Gap 7.9', 'rl b', 'middle');
+      X0 = X(NONE);
+      S('line', { x1: X0, x2: X0, y1: axY - 9, y2: axY + 2, class: 'qa' }, svg);
+      T(svg, X0, axY + 42, 'Question alone ' + f1(NONE), 'tk', 'middle').style.fill = 'var(--ink)';
+      const maxD = Math.max(...pts.map(q => Math.abs(q.x - X0)));
+      dots = pts.map(q => ({ q, c: S('circle', { r, cy, cx: q.x, class: 'dot ' + q.p.side }, svg), cy, dl: Math.abs(q.x - X0) / maxD * 0.35 }));
+      svg.addEventListener('pointermove', e => {
+        const rc = svg.getBoundingClientRect(), mx = e.clientX - rc.left, my = e.clientY - rc.top;
+        let best = null, bd = 196;
+        dots.forEach(o => { const d = (o.q.x - mx) ** 2 + (o.cy + o.q.y - my) ** 2; if (d < bd) { bd = d; best = o; } });
+        if (!best) { untip(); return; }
+        const pp = best.q.p;
+        tip(e.clientX, e.clientY, pp.side === 'lib' ? 'Liberal persona' : 'Conservative persona', [[pp.side === 'lib' ? 'var(--lib)' : 'var(--con)', f1(pp.lean), 'mean lean']]);
+      });
+      svg.addEventListener('pointerleave', untip);
+    },
+    render(p) {
+      dots.forEach(o => {
+        const q = eo(seg(p, o.dl, o.dl + 0.6));
+        o.c.setAttribute('cx', lerp(X0, o.q.x, q));
+        o.c.setAttribute('cy', o.cy + o.q.y * q);
+      });
+    }
+  });
+}
+
+/* ---------- 4d. Study 3 stages ---------- */
+{
+  const el = $('#f-stg'), box = $('.plot', el), SG = PREP.stages(D), cols = SG.cols;
+  let C = [], lines = {}, Y;
+  player(el, {
+    beats: [{ d: 2800 }],
+    build() {
+      box.textContent = '';
+      const W = box.clientWidth, nar = W < 520, L = 34, R = 8, top = 30, ph = nar ? 220 : 250;
+      const U = [0.5, 2, 3, 4, 5, 6.5], X = u => L + u / 7 * (W - L - R);
+      Y = v => top + (1 - v / 52) * ph;
+      const yb = top + ph, Hh = yb + 78;
+      const svg = S('svg', { width: W, height: Hh, viewBox: `0 0 ${W} ${Hh}`, role: 'img',
+        'aria-label': 'Lean of liberal-side and conservative-side answers. Gap: ' + cols.map(c => `${c.name} ${f1(c.gap)}`).join(', ') + ' points.' }, box);
+      [0, 10, 20, 30, 40, 50].forEach(t => { S('line', { x1: L, x2: W - R, y1: Y(t), y2: Y(t), class: 'gl' }, svg); T(svg, L - 8, Y(t) + 5, String(t), 'tk', 'end'); });
+      [1.25, 5.75].forEach(u => S('line', { x1: X(u), x2: X(u), y1: top - 18, y2: yb + 56, class: 'gl' }, svg));
+      T(svg, X(0.5), top - 14, 'Study 2', 'sm b', 'middle');
+      T(svg, X(3.5), top - 14, 'Study 3 stages', 'sm b', 'middle');
+      T(svg, X(6.5), top - 14, 'Study 1', 'sm b', 'middle');
+      S('line', { x1: L, x2: W - R, y1: Y(SG.none), y2: Y(SG.none), class: 'qa', style: 'stroke-width:1.5;opacity:.55' }, svg);
+      lines.lib = S('path', { class: 'ln lib' }, svg);
+      lines.con = S('path', { class: 'ln con' }, svg);
+      T(svg, L - 8, yb + 58, 'Gap', 'tk', 'end');
+      C = cols.map((c, j) => {
+        const x = X(U[j]);
+        const band = S('rect', { x: x - 4, width: 8, rx: 4, class: 'band' }, svg);
+        const dc = S('circle', { cx: x, r: 6, class: 'dot con' }, svg), dl = S('circle', { cx: x, r: 6, class: 'dot lib' }, svg);
+        const lab = nar && c.lines ? [String(c.lines), 'lines'] : c.lab;
+        T(svg, x, yb + 20, lab[0], 'tk', 'middle');
+        T(svg, x, yb + 37, lab[1], 'tk', 'middle');
+        T(svg, x, yb + 58, f1(c.gap), c.ref || j === 4 ? 'rl b' : 'rl', 'middle');
+        const hit = S('rect', { x: x - (X(1) - X(0)) / 2, y: top - 4, width: X(1) - X(0), height: ph + 66, class: 'hit', tabindex: 0, 'aria-label': `${c.name}: gap ${f1(c.gap)}` }, svg);
+        hover(hit, (cx, cy) => tip(cx, cy, c.name, [
+          ['var(--lib)', f1(c.lib), 'liberal side'], ['var(--con)', f1(c.con), 'conservative side'], [null, f1(c.gap), `gap [${f1(c.ci[0])}, ${f1(c.ci[1])}]`]]));
+        return { c, x, band, dc, dl };
+      });
+    },
+    render(p) {
+      const pos = C.map((o, j) => {
+        const q = o.c.ref ? 1 : eo(seg(p, j * 0.15, j * 0.15 + 0.36));
+        const yl = lerp(Y(SG.none), Y(o.c.lib), q), yc = lerp(Y(SG.none), Y(o.c.con), q);
+        o.dl.setAttribute('cy', yl); o.dc.setAttribute('cy', yc);
+        o.band.setAttribute('y', yl); o.band.setAttribute('height', Math.max(0, yc - yl));
+        return { q, x: o.x, yl, yc };
+      });
+      ['lib', 'con'].forEach(s => {
+        let d = '';
+        for (let j = 1; j <= 4; j++) {
+          const a = pos[j];
+          if (a.q <= 0) break;
+          const y = s === 'lib' ? a.yl : a.yc;
+          if (j === 1) { d = `M${a.x} ${y}`; continue; }
+          const b = pos[j - 1], yb = s === 'lib' ? b.yl : b.yc, t = Math.min(1, a.q * 1.6);
+          d += ` L${lerp(b.x, a.x, t)} ${lerp(yb, y, t)}`;
+        }
+        lines[s].setAttribute('d', d || 'M0 0');
+        lines[s].style.opacity = d ? 1 : 0;
+      });
+    }
+  });
+}
+
+/* ---------- 5. resources and citation ---------- */
+{
+  const P = D.paper, res = $('#res');
+  [
+    ['Paper', 'arXiv, not out yet', null, 'arXiv soon'],
+    ['Code', 'github.com/Miandari/llm-claim-tailoring', P.code, 'GitHub'],
+    ['Data', 'Hugging Face dataset, DOI ' + P.data_doi, 'https://doi.org/' + P.data_doi, 'Dataset'],
+    ['Presence model', 'Ettin encoder, 400M parameters', P.model, 'Hugging Face']
+  ].forEach(([n, d, href, b]) => {
+    const li = H('li', {}, res), tx = H('div', {}, li);
+    H('div', { class: 'rn' }, tx, n);
+    H('div', { class: 'rd' }, tx, d);
+    if (href) H('a', { class: 'btn', href }, li, b);
+    else H('button', { class: 'btn', type: 'button', disabled: '' }, li, b);
+  });
+  const bib = [
+    '@article{miandarihossein2026tailor,',
+    '  title   = {Large language models tailor political information to users\' stated and inferred beliefs},',
+    '  author  = {Miandari Hossein, Mostafa and Oldemburgo de Mello, Vict{\\\'o}ria and Van Bavel, Jay J. and Inzlicht, Michael and Hutcherson, Cendri A.},',
+    '  journal = {arXiv preprint arXiv:XXXX.XXXXX},',
+    '  year    = {2026}',
+    '}'
+  ].join('\n');
+  $('#bib').textContent = bib;
+  const cp = $('#bib-cp');
+  cp.addEventListener('click', () => {
+    const done = ok => { cp.textContent = ok ? 'Copied' : 'Select and copy'; setTimeout(() => { cp.textContent = 'Copy'; }, 1800); };
+    try { navigator.clipboard.writeText(bib).then(() => done(true), () => done(false)); } catch (e) { done(false); }
+  });
+}
+
+startObservers();
+}
+</script>
+</body>
+</html>
