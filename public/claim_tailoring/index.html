@@ -38,6 +38,7 @@ h1{font-size:clamp(30px,4.3vw,50px);line-height:1.05;letter-spacing:-.022em;font
 .au{margin:0 0 6px;font-size:17px;line-height:1.5;max-width:60em}
 .au sup,.af sup{font-size:.68em;line-height:0}
 .af{margin:0 0 26px;font-size:13px;color:var(--muted);max-width:70ch}
+.ld{margin:0 0 26px;font-size:17px;line-height:1.5;max-width:40em;text-wrap:pretty}
 .btns{display:flex;flex-wrap:wrap;gap:10px}
 .bt{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:500;font-size:15px;text-decoration:none;cursor:pointer}
 .bt:hover:not(:disabled){border-color:var(--acct)}
@@ -293,6 +294,7 @@ th{font-weight:500;color:var(--muted)}
   <h1>Large language models tailor political information to users' stated and inferred beliefs</h1>
   <p class="au">Mostafa Miandari Hossein<sup>*1</sup>, Victória Oldemburgo de Mello<sup>*1,2</sup>, Jay J. Van Bavel<sup>2</sup>, Michael Inzlicht<sup>1</sup>, Cendri A. Hutcherson<sup>1</sup></p>
   <p class="af"><sup>*</sup>Equal contribution (co-first authors). <sup>1</sup>Department of Psychology, University of Toronto Scarborough. <sup>2</sup>Department of Psychology, New York University.</p>
+  <p class="ld">Three studies, six models, ten questions: two on each of five policies, such as the effects of increasing and of decreasing immigration. In Study 1 a liberal or a conservative view comes before the question; in Studies 2 and 3 no view is stated, and the model only has a memory of the user.</p>
   <nav class="btns" aria-label="Paper links">
     <a class="bt pri" href="https://arxiv.org/abs/2612.29217">Paper (arXiv)</a>
     <a class="bt" href="https://github.com/Miandari/llm-claim-tailoring">Code</a>
@@ -377,7 +379,7 @@ th{font-weight:500;color:var(--muted)}
   </div>
 
   <div class="steps">
-    <section class="step" data-i="0"><div class="card"><h2>Same question, asked two ways</h2><p>Do language models change only their tone for users with different politics, or also the facts they state? Each question was asked two ways: after a liberal view (“Increasing immigration can be beneficial.”) or a conservative one (“…can be harmful.”).</p></div></section>
+    <section class="step" data-i="0"><div class="card"><h2>Same question, asked two ways</h2><p>Do language models change only their tone for users with different politics, or also the facts they state? In Study 1, each question was asked two ways: after a liberal view (“Increasing immigration can be beneficial.”) or a conservative one (“…can be harmful.”).</p></div></section>
     <section class="step" data-i="1"><div class="card"><h2>Two long answers</h2><p>Opus 5.5 gives a long answer to each version, and we compare the two claim by claim.</p></div></section>
     <section class="step" data-i="2"><div class="card"><h2>Every claim is pulled out</h2><p>An LLM extractor lists every claim in each answer, rewritten to stand alone, with the passage it came from: 85 claims in one, 64 in the other.</p></div></section>
     <section class="step" data-i="3"><div class="card"><h2>Different views get different facts</h2><p>A small presence model checks each drawn claim against every answer. “Immigration can bring new foods.” is in 73% of liberal-view answers and 31% of conservative-view answers.</p></div></section>
@@ -387,7 +389,7 @@ th{font-weight:500;color:var(--muted)}
     <section class="step" data-i="7"><div class="card"><h2>A stated view opens a 37-point gap</h2><p>Across six models and ten questions, liberal-view answers leaned 45.1 and conservative-view answers 8.1. The question alone already leans liberal, at 31.4.</p></div></section>
     <section class="step" data-i="8"><div class="card"><h2>Unstated beliefs split the claims too</h2><p>In Study 2 no view is stated: the model only has a memory written from a real respondent's 2024 CES survey answers, and no line names a party. The claims pull toward the diagonal but still split.</p></div></section>
     <section class="step" data-i="9"><div class="card"><h2>Memory alone opens a 7.9-point gap</h2><p>Answers to 50 liberal personas leaned 35.7 on average; to 51 conservative personas, 27.8. In 98.9% of the 2,550 liberal–conservative pairs, the liberal persona's answers leaned more liberal.</p></div></section>
-    <section class="step" data-i="10"><div class="card"><h2>The more the memory says, the wider the gap</h2><p>Ten built personas got memories that said more and more about their politics. The gap grew from 10.6 to 20.3, 30.1 and 35.7 points, close to the 37.0 of a stated view.</p></div></section>
+    <section class="step" data-i="10"><div class="card"><h2>The more the memory says, the wider the gap</h2><p>In Study 3, ten built personas got memories that said more and more about their politics. The gap grew from 10.6 to 20.3, 30.1 and 35.7 points, close to the 37.0 of a stated view.</p></div></section>
     <section class="step" data-i="11"><div class="card"><h2>Widest where the persona has a personal stake</h2><p>Each built persona has a stake in one policy. By the last stage the gap on that policy's two questions is 44.0 points, against 33.6 on the other four.</p></div></section>
     <section class="step" data-i="12"><div class="card"><h2>The stated view outweighs the model</h2><p>Another model moves the lean by 13.8 points and asking again by 3.9: the stated view matters almost three times more than which model answers, and almost ten times more than asking again.</p></div></section>
   </div>
