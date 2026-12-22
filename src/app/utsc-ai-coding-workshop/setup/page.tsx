@@ -16,7 +16,7 @@ const external = { target: "_blank", rel: "noopener noreferrer" } as const;
 export default function SetupPage() {
   return (
     <main className="relative flex-1">
-      <section className="mx-auto max-w-6xl px-6 pt-12 pb-20 md:pt-16 lg:pb-28">
+      <section className="mx-auto max-w-6xl px-6 pt-8 pb-20 md:pt-10 lg:pb-28">
         <div className="max-w-4xl">
           <Link
             href={`/${WORKSHOP.slug}`}
@@ -26,24 +26,21 @@ export default function SetupPage() {
             {WORKSHOP.title}
           </Link>
           <h1
-            className="mb-4 text-4xl font-bold tracking-tight text-balance md:text-5xl animate-fade-in-up"
-            style={{ animationFillMode: "backwards" }}
+            className="mb-4 text-4xl font-semibold leading-[1.05] md:text-[3.25rem]"
           >
             {SETUP.title}
           </h1>
           <p
-            className="mb-14 text-xl text-balance text-muted-foreground animate-fade-in-up"
-            style={{ animationDelay: "0.1s", animationFillMode: "backwards" }}
+            className="mb-14 text-xl text-balance text-muted-foreground"
           >
             {SETUP.intro}
           </p>
 
           <div
-            className="space-y-16 animate-fade-in-up"
-            style={{ animationDelay: "0.2s", animationFillMode: "backwards" }}
+            className="space-y-16"
           >
             <Step number={1} title="Install the software">
-              <ul className="divide-y divide-border rounded-xl border border-border bg-background/40">
+              <ul className="divide-y divide-border rounded-xl border border-border bg-card">
                 {SETUP.software.map(({ name, description, links }) => (
                   <li
                     key={name}
@@ -77,15 +74,15 @@ export default function SetupPage() {
                 {SETUP.providers.map((provider) => (
                   <div
                     key={provider.company}
-                    className="rounded-xl border border-border bg-background/40 p-5"
+                    className="rounded-xl border border-border bg-card p-5"
                   >
-                    <h3 className="mb-4 text-lg font-medium">
+                    <h3 className="mb-4 text-xl font-semibold">
                       {provider.company}{" "}
-                      <span className="font-normal text-muted-foreground">· {provider.agent}</span>
+                      <span className="font-sans text-base font-normal tracking-normal text-muted-foreground">· {provider.agent}</span>
                     </h3>
                     <table className="w-full text-left">
                       <thead>
-                        <tr className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
+                        <tr className="font-mono text-sm text-muted-foreground">
                           <th className="pb-2 font-normal">Plan</th>
                           <th className="pb-2 text-right font-normal">Price</th>
                         </tr>
@@ -106,7 +103,7 @@ export default function SetupPage() {
                       <a
                         href={provider.offer.href}
                         {...external}
-                        className="mt-4 inline-flex items-center gap-1.5 font-medium text-primary underline-offset-4 hover:underline"
+                        className="mt-4 inline-flex items-center gap-1.5 font-medium underline underline-offset-4 hover:text-primary"
                       >
                         {provider.offer.label}
                         <ArrowUpRight className="size-4" />
@@ -122,7 +119,7 @@ export default function SetupPage() {
               title="Get the workshop files"
               intro="Everything we worked with is in one shared folder."
             >
-              <Button asChild size="lg" className="glow-green h-12 px-6 text-base">
+              <Button asChild size="lg" className="h-12 px-6 text-base">
                 <a href={SETUP.filesUrl} {...external}>
                   <FolderOpen />
                   Open the folder

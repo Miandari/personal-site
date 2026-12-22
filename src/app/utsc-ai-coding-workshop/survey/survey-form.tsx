@@ -11,7 +11,7 @@ import { submitSurvey, type SurveyState } from "./actions";
 const initialState: SurveyState = { status: "idle" };
 
 const FIELD_CLASS =
-  "w-full rounded-lg border border-input bg-background/60 px-4 text-base outline-none transition-[border-color,box-shadow] placeholder:text-muted-foreground/60 focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-ring/40 aria-invalid:border-destructive";
+  "w-full rounded-lg border border-input bg-card px-4 text-base outline-none transition-[border-color,box-shadow] placeholder:text-muted-foreground/60 focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-ring/40 aria-invalid:border-destructive";
 
 export function SurveyForm() {
   const [state, formAction, pending] = useActionState(submitSurvey, initialState);
@@ -25,7 +25,7 @@ export function SurveyForm() {
     return (
       <div
         role="status"
-        className="flex gap-4 rounded-xl border border-primary/40 bg-primary/5 p-5 animate-fade-in-up"
+        className="flex gap-4 rounded-xl border border-primary/40 bg-primary/5 p-5"
       >
         <CircleCheck className="mt-0.5 size-6 shrink-0 text-primary" />
         <div className="space-y-1">
@@ -109,7 +109,7 @@ export function SurveyForm() {
           type="submit"
           size="lg"
           disabled={pending}
-          className="glow-green group h-12 px-6 text-base"
+          className="group h-12 px-6 text-base"
         >
           {pending ? (
             <>
@@ -149,7 +149,7 @@ function Question({ question }: { question: SurveyQuestion }) {
         {question.options.map((option) => (
           <label
             key={option}
-            className="flex cursor-pointer items-center gap-3 rounded-lg border border-input bg-background/60 px-4 py-3 transition-colors hover:border-primary/50 has-[:checked]:border-primary has-[:checked]:bg-primary/10 has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/40"
+            className="flex cursor-pointer items-center gap-3 rounded-lg border border-input bg-card px-4 py-3 transition-colors hover:border-primary/50 has-[:checked]:border-primary has-[:checked]:bg-primary/10 has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/40"
           >
             <input
               type={question.multiple ? "checkbox" : "radio"}

@@ -1,37 +1,22 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
-import { Moon, Sun } from "lucide-react";
-import { Button } from "@/components/ui/button";
 
+// Follows the visitor's system theme until they click it.
 export function ThemeToggle() {
-  const [mounted, setMounted] = useState(false);
-  const { theme, setTheme } = useTheme();
-
-  useEffect(() => setMounted(true), []);
-
-  if (!mounted) {
-    return (
-      <Button variant="ghost" size="icon" disabled className="h-9 w-9">
-        <span className="sr-only">Toggle theme</span>
-      </Button>
-    );
-  }
+  const { resolvedTheme, setTheme } = useTheme();
 
   return (
-    <Button
-      variant="ghost"
-      size="icon"
-      onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-      className="h-9 w-9"
-      aria-label="Toggle theme"
+    <button
+      type="button"
+      onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+      className="grid size-11 cursor-pointer place-items-center rounded-full"
+      aria-label="Switch between light and dark"
     >
-      {theme === "dark" ? (
-        <Sun className="h-5 w-5 transition-transform" />
-      ) : (
-        <Moon className="h-5 w-5 transition-transform" />
-      )}
-    </Button>
+      <svg viewBox="0 0 20 20" className="size-5" aria-hidden="true">
+        <circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" strokeWidth="1.8" />
+        <path d="M10 2a8 8 0 0 1 0 16Z" fill="currentColor" />
+      </svg>
+    </button>
   );
 }

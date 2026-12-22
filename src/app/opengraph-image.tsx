@@ -7,15 +7,12 @@ export const alt = SITE_CONFIG.title;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-// The dark theme's colors as hex, because ImageResponse can't read oklch.
-const GREEN = "#00fc92";
-const TEAL = "#00d4b3";
-
 export default async function OpengraphImage() {
+  const [first, ...rest] = SITE_CONFIG.name.split(" ");
   const root = process.cwd();
-  const [regular, bold, headshot] = await Promise.all([
-    readFile(join(root, "src/assets/Inter-Regular.ttf")),
-    readFile(join(root, "src/assets/Inter-Bold.ttf")),
+  const [sans, serif, headshot] = await Promise.all([
+    readFile(join(root, "src/assets/IBMPlexSans-Regular.woff")),
+    readFile(join(root, "src/assets/Newsreader-SemiBold.woff")),
     readFile(join(root, "public", SITE_CONFIG.headshotPath), "base64"),
   ]);
 
@@ -29,9 +26,9 @@ export default async function OpengraphImage() {
           alignItems: "center",
           gap: 64,
           padding: "0 80px",
-          backgroundColor: "#07080a",
-          backgroundImage: "linear-gradient(160deg, #0b1a13 0%, #07080a 60%)",
-          fontFamily: "Inter",
+          backgroundColor: "#f6f6f7",
+          color: "#1e1c1f",
+          fontFamily: "IBM Plex Sans",
         }}
       >
         <img
@@ -39,34 +36,34 @@ export default async function OpengraphImage() {
           alt=""
           width={280}
           height={280}
-          style={{ borderRadius: 140, border: `5px solid ${GREEN}` }}
+          style={{ borderRadius: 140 }}
         />
         <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
           <div
             style={{
-              fontSize: 76,
-              fontWeight: 700,
-              lineHeight: 1.1,
-              letterSpacing: "-0.025em",
-              backgroundImage: `linear-gradient(135deg, ${GREEN}, ${TEAL})`,
-              backgroundClip: "text",
-              color: "transparent",
+              display: "flex",
+              flexDirection: "column",
+              fontFamily: "Newsreader",
+              fontSize: 84,
+              lineHeight: 1.02,
+              letterSpacing: "-0.02em",
             }}
           >
-            {SITE_CONFIG.name}
+            <span>{first}</span>
+            <span>{rest.join(" ")}</span>
           </div>
-          <div style={{ marginTop: 28, fontSize: 24, color: "#f2f3f5" }}>
+          <div style={{ marginTop: 28, fontSize: 25 }}>
             {SITE_CONFIG.tagline}
           </div>
-          <div style={{ marginTop: 28, fontSize: 24, color: "#8f949b" }}>{SITE_CONFIG.domain}</div>
+          <div style={{ marginTop: 28, fontSize: 25, color: "#bc5a1c" }}>{SITE_CONFIG.domain}</div>
         </div>
       </div>
     ),
     {
       ...size,
       fonts: [
-        { name: "Inter", data: regular, weight: 400 },
-        { name: "Inter", data: bold, weight: 700 },
+        { name: "IBM Plex Sans", data: sans, weight: 400 },
+        { name: "Newsreader", data: serif, weight: 600 },
       ],
     }
   );

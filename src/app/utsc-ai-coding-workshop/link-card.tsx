@@ -13,7 +13,7 @@ export function LinkCard({
   return (
     <Link
       href={href}
-      className="group flex items-center justify-between gap-4 rounded-xl border border-border bg-background/40 px-5 py-4 transition-colors hover:border-primary/50"
+      className="group flex items-center justify-between gap-4 rounded-xl border border-border bg-card px-5 py-4 transition-colors hover:border-foreground"
     >
       <span>
         <span className="block font-medium">{title}</span>

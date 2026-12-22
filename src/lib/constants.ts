@@ -1,4 +1,4 @@
-import type { Project } from "@/types";
+import type { LabelledLink, Medium, Project } from "@/types";
 
 export const SITE_CONFIG = {
   name: "Mostafa Miandari Hossein",
@@ -32,19 +32,55 @@ export const NAV_ITEMS = [
 
 export const HERO_CONTENT = {
   paragraphs: [
-    "Part researcher, part engineer. I study how people interact with each other and with systems, from social media to LLMs. The design of the medium shapes the interaction: even the same person communicates differently depending on where they post. I want to understand how, so we can design online spaces that foster healthier communication.",
-    "I also build tools that make those interactions better, like an LLM interviewer that scales qualitative research, a searchable knowledge base, and a social app for accountability. In industry, I analyzed behavior across 40M users at Cafe Bazaar.",
+    "I study how the medium shapes interaction. People post on social media, ask LLMs questions, and work in groups with rules. Each of these settings changes what they say, what they learn, and whether they cooperate, even when the people are the same. I want to know which parts of a medium make the difference, and use that to design better ones.",
+    "I'm part researcher, part engineer, so I also build things: an LLM interviewer for qualitative research, a searchable knowledge base, and a social app for accountability. In industry, I analyzed behavior across 40M users at Cafe Bazaar.",
   ],
 };
 
+// The three tabs at the top of the homepage.
+export const SETTINGS: {
+  medium: Medium;
+  label: string;
+  title: string;
+  text: string;
+  links: LabelledLink[];
+}[] = [
+  {
+    medium: "social",
+    label: "Social media",
+    title: "How platforms shape what people say",
+    text: "On social media, people talk in front of an audience. I study how features like replies, quotes and feeds change the emotion and the information in what they post.",
+    links: [
+      { label: "Emotional Fingerprints", href: "#emotional-fingerprints" },
+      { label: "Information Fingerprints", href: "#information-fingerprints" },
+    ],
+  },
+  {
+    medium: "llm",
+    label: "LLMs",
+    title: "How LLMs shape what people learn",
+    text: "More and more, people get information by asking a model, one on one. I study how the answer changes with who is asking, and what that means when no one else sees it.",
+    links: [{ label: "How LLMs Tailor Political Information", href: "#llm-tailoring" }],
+  },
+  {
+    medium: "game",
+    label: "Games",
+    title: "How rules shape whether groups cooperate",
+    text: "In a game, everyone shares the same rules and the same outcome. I want to find out which rules, like talking first or penalties for free riders, keep a group working together.",
+    links: [{ label: "The Clean-Up Game", href: "#clean-up-game" }],
+  },
+];
+
 export const RESEARCH: Project[] = [
   {
+    id: "llm-tailoring",
     title: "How LLMs Tailor Political Information",
+    medium: "llm",
     status: "Preprint, 2026",
     authors:
       "Mostafa Miandari Hossein*, Victória Oldemburgo de Mello*, Jay J. Van Bavel, Michael Inzlicht, Cendri A. Hutcherson (*equal contribution)",
     description:
-      "Do LLMs change only their tone for people with different politics, or also the facts they give them? We asked six models ten questions on five policies, and the facts changed too. Stating a liberal or conservative view before the question moved the lean of the answers (the balance of liberal and conservative claims) by 37 percentage points, while switching to another model moved it by 13.8. When the model only had a memory of the user, written from a real partisan's survey answers with no mention of political affiliation, answers to liberals and conservatives still differed by 7.9 points.",
+      "Do LLMs give people with different politics different facts, or only a different tone? We asked six models ten questions on five policies. When the user first stated a liberal or conservative view, the balance of liberal and conservative claims in the answers moved by 37 percentage points. Switching to another model moved it by 13.8. It also happened when the model only had a memory of the user that did not mention political affiliation: answers to liberals and conservatives still differed by 7.9 points.",
     tags: ["LLMs", "Political Information", "Personalization"],
     links: [
       { label: "Paper", href: "https://arxiv.org/abs/2612.29217" },
@@ -54,12 +90,14 @@ export const RESEARCH: Project[] = [
     ],
   },
   {
+    id: "emotional-fingerprints",
     title: "Emotional Fingerprints of Social Media Platforms",
+    medium: "social",
     status: "Preprint, 2026",
     authors:
       "Mostafa Miandari Hossein, Cendri A. Hutcherson",
     description:
-      "Do people sound the same about politics on every platform? Across 241,127 posts on the same 20 political topics, anger was the most common emotion on X and Bluesky, and happiness on Instagram. To check that this wasn't just different people, we compared 602 accounts with themselves. The gap held: anger made up 46% of their emotional posts on X and 35% on Instagram. Two behaviors accounted for most of it: people posted more about their own lives on Instagram, and quoted other people's posts on X.",
+      "Do people sound the same about politics on every platform? Across 241,127 posts on the same 20 topics, anger was the most common emotion on X and Bluesky, and happiness was on Instagram. To check that this wasn't just different people, we compared the same 602 accounts on X and Instagram. Anger made up 46% of their emotional posts on X and 35% on Instagram. Two behaviors explained most of the gap: people posted more about their own lives on Instagram, and quoted other people more on X.",
     tags: ["Social Media", "Emotion", "NLP"],
     links: [
       { label: "Paper", href: "https://doi.org/10.31234/fku7m" },
@@ -68,17 +106,31 @@ export const RESEARCH: Project[] = [
     ],
   },
   {
+    id: "clean-up-game",
+    title: "The Clean-Up Game",
+    medium: "game",
+    status: "Multiplayer experiment",
+    description:
+      "What does it take for a group to look after something it shares? Players eat fruit from a field, but the fruit only grows back if someone leaves to clean the river. In one version, players who don't eat enough are out of the game, so helping the group comes at a real cost. We change the conditions, like letting players talk before they start, and see whether the group holds together.",
+    note: "Based on Clean Up, a game first used to study cooperation between AI agents.",
+    tags: ["Cooperation", "Social Dilemmas"],
+  },
+  {
+    id: "information-fingerprints",
     title: "Information Fingerprints",
+    medium: "social",
     status: "In progress",
     description:
-      "This project asks what information different platforms surface about the same events, not just whether it's true.",
+      "When something happens, what do you hear about it on each platform? This project compares the information each one surfaces, not just whether it's true.",
     tags: ["Social Media", "Information"],
   },
   {
+    id: "small-open-models",
     title: "Small Open Models for Psychology",
+    medium: "llm",
     status: "Ongoing",
     description:
-      "The goal is small, distilled models for psychology research that are cheap, reliable, and able to run privately. The first step is open: a 400M-parameter model, trained on an LLM's labels, that checks whether a text states a given claim. We used it in the paper on how LLMs tailor political information.",
+      "The goal is small models for psychology research that are cheap, reliable, and able to run privately. The first one is open: a 400M-parameter model, trained on an LLM's labels, that checks whether a text states a given claim. We used it in the paper on how LLMs tailor political information.",
     tags: ["Distillation", "Open Models", "Text Classification"],
     links: [
       { label: "Model", href: "https://huggingface.co/MostafaMiandari/claim-presence-ettin-400m" },
@@ -89,43 +141,51 @@ export const RESEARCH: Project[] = [
 
 export const PROJECTS: Project[] = [
   {
+    id: "knowledge-base",
     title: "Personal Knowledge Base",
     description:
-      "I love learning, but there's always too much to learn and it's too easy to forget. This is a personal wiki that grows from what I read and save, connected to an LLM through an MCP server, so I can ask things like \"what do I know about agent memory?\" The pages are plain markdown files, and it runs locally. I also use Scout, a private agent that summarizes papers, repos, and talks based on my interests and what I already know.",
+      "I love learning, but there's always too much to learn and it's too easy to forget. This is a personal wiki that grows from what I read and save. It connects to an LLM through an MCP server, so I can ask it questions and add to it as I talk. The pages are plain markdown files on my own computer. I also use Scout, a private agent that summarizes papers, repos, and talks based on my interests and what I already know.",
     tags: ["MCP", "Hybrid Search", "Python"],
     links: [
       { label: "GitHub", href: "https://github.com/Miandari/personal-knowledge-base-mcp" },
     ],
   },
   {
-    title: "Adaptive Qualitative Interviewer",
-    description:
-      "Traditional surveys scale but are rigid. Qualitative interviews are rich but expensive and time-consuming. The challenge is designing an interaction that balances both. This system uses LLMs to ask adaptive follow-up questions based on participant responses, while ensuring key topics are covered. You get interview depth at survey scale.",
-    tags: ["LangGraph", "LLMs", "REST API", "Research Methods"],
-    links: [
-      { label: "GitHub", href: "https://github.com/Miandari/adaptive-qualitative-interviewer" },
-    ],
-  },
-  {
+    id: "gritful",
     title: "Gritful",
     description:
-      "Most habit apps are solo tools, and motivation fades when no one's watching. Gritful is a social app for any goal: track anything you want, compete with friends, and stay accountable through shared progress. Flexible scoring rewards progress over perfection, so you're competing to improve, not to be perfect.",
+      "Most habit apps are solo tools, and motivation fades when no one's watching. Gritful is a social app for any goal: track anything you want, compete with friends, and stay accountable by sharing your progress. The scoring rewards progress, so you're competing to improve, not to be perfect.",
     tags: ["Next.js", "Supabase", "Full-Stack", "Product"],
     links: [
       { label: "Live site", href: "https://gritful.app" },
       { label: "GitHub", href: "https://github.com/Miandari/gritful" },
     ],
   },
+  {
+    id: "interviewer",
+    title: "Adaptive Qualitative Interviewer",
+    description:
+      "Surveys scale but are rigid. Interviews are rich but slow and expensive. This system sits between the two: an LLM asks follow-up questions based on what each participant says, while making sure the key topics are covered.",
+    tags: ["LangGraph", "LLMs", "REST API", "Research Methods"],
+    links: [
+      { label: "GitHub", href: "https://github.com/Miandari/adaptive-qualitative-interviewer" },
+    ],
+  },
 ];
 
 export const EXPERIENCE_CONTENT = {
-  summary:
-    "I have over five years of industry experience spanning product analytics, people analytics, and data science. At Cafe Bazaar, I analyzed user behavior across 40 million users, designing A/B experiments and building predictive models to understand how people engage with products. I've also modeled team dynamics and performance in HR analytics, built recommendation systems, and developed NLP pipelines for market intelligence. These roles shaped how I think about interaction at scale, both human-to-system and human-to-human. Full details on LinkedIn and CV.",
+  subtitle: "Product analytics, people analytics, data science",
+  paragraphs: [
+    "I have over five years of industry experience in product analytics, people analytics, and data science. At Cafe Bazaar, a large app marketplace, I analyzed the behavior of 40 million users, designing A/B experiments and building predictive models to understand how people use products. I've also modeled team dynamics and performance in HR analytics, built recommendation systems, and developed NLP pipelines for market intelligence. These roles shaped how I think about interaction, both between people and between people and systems.",
+  ],
 };
 
 export const EDUCATION_CONTENT = {
-  summary:
-    "I'm finishing my PhD in psychology at the University of Toronto's Decision Neuroscience Lab, advised by Cendri Hutcherson. My research across both MSc and PhD focuses on human behavior and interaction, using computational methods like reinforcement learning, NLP, and LLMs to understand how context shapes the way people communicate and make decisions.",
-  details:
-    "My coursework and teaching cover both technical and behavioral domains: machine learning, reinforcement learning, algorithms, and statistical inference on one side; cognitive science, human-computer interaction, and visual neuroscience on the other. Full details in CV.",
+  subtitle: "PhD Candidate, University of Toronto",
+  paragraphs: [
+    "I'm finishing my PhD in psychology in the Decision Neuroscience Lab at the University of Toronto, advised by Cendri Hutcherson. In both my MSc and my PhD, I have studied human behavior and interaction with computational methods like reinforcement learning, NLP, and LLMs.",
+    "My coursework and teaching cover two sides: machine learning, reinforcement learning, algorithms, and statistical inference on one, and cognitive science, human-computer interaction, and visual neuroscience on the other.",
+  ],
 };
+
+export const CONTACT_CONTENT = "Want to work together, or talk about any of this? Send me an email.";

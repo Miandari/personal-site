@@ -1,16 +1,6 @@
 import { SmartLink } from "@/components/common/smart-link";
-import { cn } from "@/lib/utils";
+import { formatDate } from "@/lib/updates";
 import type { Update } from "@/types";
-
-const dateFormat = new Intl.DateTimeFormat("en-US", {
-  year: "numeric",
-  month: "short",
-  day: "numeric",
-  timeZone: "UTC",
-});
-
-// The light theme's green is too pale for small text on the white card.
-const accentText = "text-emerald-700 dark:text-primary";
 
 export function UpdatesList({
   updates,
@@ -20,20 +10,20 @@ export function UpdatesList({
   heading?: "h2" | "h3";
 }) {
   return (
-    <ul className="glass-card rounded-2xl px-6 md:px-10 divide-y divide-border">
+    <ul className="divide-y divide-border border-y border-border">
       {updates.map(({ date, title, description, links }) => (
         <li
           key={`${date} ${title}`}
           className="grid gap-2 py-7 md:grid-cols-[8rem_1fr] md:gap-6"
         >
-          <time dateTime={date} className={cn(accentText, "md:pt-0.5")}>
-            {dateFormat.format(new Date(date))}
+          <time dateTime={date} className={"font-mono text-sm text-muted-foreground md:pt-1"}>
+            {formatDate(date)}
           </time>
           <div>
-            <Heading className="text-lg md:text-xl font-semibold text-foreground">
+            <Heading className="text-2xl font-semibold leading-tight">
               {title}
             </Heading>
-            <p className="mt-1.5 text-muted-foreground md:text-lg leading-relaxed">
+            <p className="mt-1.5 text-muted-foreground leading-relaxed">
               {description}
             </p>
             {links && (
@@ -42,7 +32,7 @@ export function UpdatesList({
                   <SmartLink
                     key={label}
                     href={href}
-                    className={cn(accentText, "font-medium underline-offset-4 hover:underline")}
+                    className={"font-medium underline underline-offset-4 hover:text-primary"}
                   >
                     {label}
                   </SmartLink>

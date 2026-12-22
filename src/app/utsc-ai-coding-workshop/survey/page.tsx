@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 export default function SurveyPage() {
   return (
     <main className="relative flex-1">
-      <section className="mx-auto max-w-6xl px-6 pt-12 pb-20 md:pt-16 lg:pb-28">
+      <section className="mx-auto max-w-6xl px-6 pt-8 pb-20 md:pt-10 lg:pb-28">
         <div className="max-w-2xl">
           <Link
             href={`/${WORKSHOP.slug}`}
@@ -26,20 +26,17 @@ export default function SurveyPage() {
             {WORKSHOP.title}
           </Link>
           <h1
-            className="mb-4 text-4xl font-bold tracking-tight text-balance md:text-5xl animate-fade-in-up"
-            style={{ animationFillMode: "backwards" }}
+            className="mb-4 text-4xl font-semibold leading-[1.05] md:text-[3.25rem]"
           >
             {SURVEY.title}
           </h1>
           <p
-            className="mb-12 text-xl text-balance text-muted-foreground animate-fade-in-up"
-            style={{ animationDelay: "0.1s", animationFillMode: "backwards" }}
+            className="mb-12 text-xl text-balance text-muted-foreground"
           >
             {SURVEY.intro}
           </p>
           <div
-            className="animate-fade-in-up"
-            style={{ animationDelay: "0.2s", animationFillMode: "backwards" }}
+            
           >
             <SurveyForm />
           </div>

@@ -29,7 +29,7 @@ const steps = [
 export default function TalkingToAgentsPage() {
   return (
     <main className="relative flex-1">
-      <section className="mx-auto max-w-6xl px-6 pt-12 pb-20 md:pt-16 lg:pb-28">
+      <section className="mx-auto max-w-6xl px-6 pt-8 pb-20 md:pt-10 lg:pb-28">
         <div className="max-w-4xl">
           <Link
             href={`/${WORKSHOP.slug}`}
@@ -39,27 +39,24 @@ export default function TalkingToAgentsPage() {
             {WORKSHOP.title}
           </Link>
           <h1
-            className="mb-4 text-4xl font-bold tracking-tight text-balance md:text-5xl animate-fade-in-up"
-            style={{ animationFillMode: "backwards" }}
+            className="mb-4 text-4xl font-semibold leading-[1.05] md:text-[3.25rem]"
           >
             {PART_TWO.title}
           </h1>
           <p
-            className="mb-8 text-xl text-balance text-muted-foreground animate-fade-in-up"
-            style={{ animationDelay: "0.1s", animationFillMode: "backwards" }}
+            className="mb-8 text-xl text-balance text-muted-foreground"
           >
             {PART_TWO.intro}
           </p>
           <nav
             aria-label="On this page"
-            className="mb-14 flex flex-wrap gap-2 animate-fade-in-up"
-            style={{ animationDelay: "0.15s", animationFillMode: "backwards" }}
+            className="mb-14 flex flex-wrap gap-2"
           >
             {steps.map(({ id, title }, index) => (
               <a
                 key={id}
                 href={`#${id}`}
-                className="rounded-full border border-border bg-background/40 px-3.5 py-1.5 text-sm transition-colors hover:border-primary/50 hover:text-primary"
+                className="rounded-full border border-border bg-card px-3.5 py-1.5 text-sm transition-colors hover:border-foreground"
               >
                 {id !== "extras" && (
                   <span className="mr-1.5 font-mono text-primary">{index + 1}</span>
@@ -70,8 +67,7 @@ export default function TalkingToAgentsPage() {
           </nav>
 
           <div
-            className="space-y-16 animate-fade-in-up"
-            style={{ animationDelay: "0.2s", animationFillMode: "backwards" }}
+            className="space-y-16"
           >
             <Step
               id="data"
@@ -91,14 +87,14 @@ export default function TalkingToAgentsPage() {
                   </li>
                   <li>Start a new session. No instructions file, no earlier chat.</li>
                 </ol>
-                <Button asChild size="lg" className="glow-green h-12 px-6 text-base">
+                <Button asChild size="lg" className="h-12 px-6 text-base">
                   <a href={PART_TWO.dataUrl} download>
                     <Download />
                     Download the data
                   </a>
                 </Button>
               </div>
-              <pre className="mt-6 rounded-xl border border-border bg-background/60 px-5 py-4 font-mono text-sm leading-relaxed">
+              <pre className="mt-6 rounded-xl border border-border bg-card px-5 py-4 font-mono text-sm leading-relaxed">
                 {`tuning-workshop/
 └─ data/
    ├─ nda_ex_5_spiketimes.csv
@@ -150,7 +146,7 @@ export default function TalkingToAgentsPage() {
                 analysis. Notice the question you couldn’t answer.
               </After>
 
-              <h3 className="mt-10 mb-2 text-lg font-medium">Keep it as a skill</h3>
+              <h3 className="mt-10 mb-2 text-xl font-semibold">Keep it as a skill</h3>
               <p className="mb-4 text-muted-foreground">
                 Install it once, pick grill-me, grilling and your agent, then type{" "}
                 <Code>/grill-me</Code> in any new session instead of pasting it. Or save the prompt
@@ -223,7 +219,7 @@ export default function TalkingToAgentsPage() {
 
             <section id="extras" className="scroll-mt-8 space-y-14 border-t border-border pt-14">
               <div>
-                <h2 className="mb-2 text-3xl font-semibold tracking-tight">Extras</h2>
+                <h2 className="mb-2 text-4xl font-semibold">Extras</h2>
                 <p className="text-muted-foreground">If there’s time, or to try later.</p>
               </div>
 
@@ -286,13 +282,13 @@ export default function TalkingToAgentsPage() {
                 title="Eight things worth typing in Claude Code"
                 intro="Checked against Claude Code 2.1.322 on 12 November 2026. These change; look again before you rely on one."
               >
-                <dl className="divide-y divide-border rounded-xl border border-border bg-background/40">
+                <dl className="divide-y divide-border rounded-xl border border-border bg-card">
                   {COMMANDS.map(({ keys, description }) => (
                     <div
                       key={keys}
                       className="grid gap-1 px-5 py-4 sm:grid-cols-[minmax(0,15rem)_1fr] sm:gap-6"
                     >
-                      <dt className="font-mono text-primary">{keys}</dt>
+                      <dt className="font-mono font-medium text-foreground">{keys}</dt>
                       <dd className="text-muted-foreground">{description}</dd>
                     </div>
                   ))}
@@ -308,9 +304,9 @@ export default function TalkingToAgentsPage() {
 
 function Prompt({ label, text }: { label: string; text: string }) {
   return (
-    <figure className="overflow-hidden rounded-xl border border-border bg-background/60">
+    <figure className="overflow-hidden rounded-xl border border-border bg-card">
       <figcaption className="flex items-center justify-between gap-4 border-b border-border py-1.5 pr-2 pl-5">
-        <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
+        <span className="font-mono text-sm text-muted-foreground">
           {label}
         </span>
         <CopyButton text={text} />
@@ -334,8 +330,8 @@ function Tool({
   usage: string;
 }) {
   return (
-    <div className="rounded-xl border border-border bg-background/40 p-5">
-      <h3 className="mb-4 text-lg font-medium">
+    <div className="rounded-xl border border-border bg-card p-5">
+      <h3 className="mb-4 text-xl font-semibold">
         <TextLink href={href}>{name}</TextLink>
       </h3>
       <Prompt label="In a terminal" text={install} />
@@ -359,7 +355,7 @@ function TextLink({ href, children }: { href: string; children: React.ReactNode 
     <a
       href={href}
       {...external}
-      className="inline-flex items-center gap-1 font-medium text-primary underline-offset-4 hover:underline"
+      className="inline-flex items-center gap-1 font-medium underline underline-offset-4 hover:text-primary"
     >
       {children}
       <ArrowUpRight className="size-3.5" />

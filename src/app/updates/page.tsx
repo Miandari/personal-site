@@ -1,8 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
-import { Header } from "@/components/layout/header";
-import { Footer } from "@/components/layout/footer";
+import { TopBar } from "@/components/layout/top-bar";
 import { UpdatesList } from "@/components/common/updates-list";
 import { SITE_CONFIG } from "@/lib/constants";
 import { UPDATES } from "@/lib/updates";
@@ -30,19 +27,11 @@ export const metadata: Metadata = {
 export default function UpdatesPage() {
   return (
     <>
-      <Header />
-      <main className="max-w-4xl mx-auto px-6 pt-32 pb-20 md:pb-28">
-        <Link
-          href="/"
-          className="mb-10 inline-flex items-center gap-2 text-muted-foreground transition-colors hover:text-primary"
-        >
-          <ArrowLeft className="size-4" />
-          {SITE_CONFIG.name}
-        </Link>
-        <h1 className="mb-10 text-4xl font-bold md:text-5xl">Updates</h1>
+      <TopBar />
+      <main className="mx-auto max-w-6xl px-6 pt-10 pb-24">
+        <h1 className="mb-10 text-4xl font-semibold md:text-[3.25rem]">Updates</h1>
         <UpdatesList updates={UPDATES} heading="h2" />
       </main>
-      <Footer />
     </>
   );
 }

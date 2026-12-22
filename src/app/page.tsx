@@ -1,27 +1,20 @@
-import { Header } from "@/components/layout/header";
-import { Footer } from "@/components/layout/footer";
-import { HeroSection } from "@/components/sections/hero-section";
-import { UpdatesSection } from "@/components/sections/updates-section";
-import { ResearchSection } from "@/components/sections/research-section";
-import { ProjectsSection } from "@/components/sections/projects-section";
-import { ExperienceSection } from "@/components/sections/experience-section";
-import { EducationSection } from "@/components/sections/education-section";
-import { ContactSection } from "@/components/sections/contact-section";
+import { Header } from "@/components/home/header";
+import { Hero } from "@/components/home/hero";
+import { Background, Contact, Projects, Research, Updates } from "@/components/home/sections";
+import "./home.css";
 
 export default function Home() {
   return (
-    <>
+    <div className="home" id="top">
       <Header />
       <main>
-        <HeroSection />
-        <UpdatesSection />
-        <ResearchSection />
-        <ProjectsSection />
-        <ExperienceSection />
-        <EducationSection />
-        <ContactSection />
+        <Hero />
+        <Updates />
+        <Research />
+        <Projects />
+        <Background />
       </main>
-      <Footer />
-    </>
+      <Contact />
+    </div>
   );
 }

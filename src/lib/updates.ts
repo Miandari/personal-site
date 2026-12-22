@@ -18,6 +18,8 @@ const entries: Update[] = [
     links: [
       { label: "Paper", href: "https://arxiv.org/abs/2612.29217" },
       { label: "Summary page", href: "/claim_tailoring" },
+      { label: "Code", href: "https://github.com/Miandari/llm-claim-tailoring" },
+      { label: "Hugging Face", href: "https://huggingface.co/papers/2612.29217" },
     ],
   },
   {
@@ -52,3 +54,12 @@ const entries: Update[] = [
 ];
 
 export const UPDATES = entries.toSorted((a, b) => b.date.localeCompare(a.date));
+
+const dateFormat = new Intl.DateTimeFormat("en-US", {
+  year: "numeric",
+  month: "short",
+  day: "numeric",
+  timeZone: "UTC",
+});
+
+export const formatDate = (date: string) => dateFormat.format(new Date(date));

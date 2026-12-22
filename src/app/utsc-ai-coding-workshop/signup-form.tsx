@@ -18,7 +18,7 @@ export function SignupForm() {
     return (
       <div
         role="status"
-        className="rounded-xl border border-primary/40 bg-primary/5 p-5 animate-fade-in-up"
+        className="rounded-xl border border-primary/40 bg-primary/5 p-5"
       >
         <div className="flex gap-4">
           <CircleCheck className="mt-0.5 size-6 shrink-0 text-primary" />
@@ -38,7 +38,7 @@ export function SignupForm() {
             Got a minute? Share a bit about yourself so we can tailor the workshop to your
             situation.
           </p>
-          <Button asChild size="lg" className="glow-green group h-11 px-5 text-base">
+          <Button asChild size="lg" className="group h-11 px-5 text-base">
             <Link href={`/${WORKSHOP.slug}/${SURVEY.slug}`}>
               Answer a few questions
               <ArrowRight className="transition-transform group-hover:translate-x-0.5" />
@@ -71,13 +71,13 @@ export function SignupForm() {
             defaultValue={state.status === "error" ? state.email : undefined}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? "email-error" : undefined}
-            className="h-12 min-w-0 rounded-lg sm:flex-1 border border-input bg-background/60 px-4 text-base outline-none transition-[border-color,box-shadow] placeholder:text-muted-foreground/60 focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-ring/40 aria-invalid:border-destructive"
+            className="h-12 min-w-0 rounded-lg sm:flex-1 border border-input bg-card px-4 text-base outline-none transition-[border-color,box-shadow] placeholder:text-muted-foreground/60 focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-ring/40 aria-invalid:border-destructive"
           />
           <Button
             type="submit"
             size="lg"
             disabled={pending}
-            className="glow-green group h-12 px-6 text-base"
+            className="group h-12 px-6 text-base"
           >
             {pending ? (
               <>

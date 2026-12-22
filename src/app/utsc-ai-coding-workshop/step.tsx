@@ -13,9 +13,9 @@ export function Step({
 }) {
   return (
     <section id={id} className="scroll-mt-8">
-      <h2 className="mb-2 flex items-baseline gap-3 text-2xl font-semibold tracking-tight">
+      <h2 className="mb-2 flex items-baseline gap-3 text-[1.7rem] font-semibold leading-tight">
         {number !== undefined && (
-          <span className="font-mono text-base text-primary">
+          <span className="font-mono text-base font-normal tracking-normal text-primary">
             {String(number).padStart(2, "0")}
           </span>
         )}
