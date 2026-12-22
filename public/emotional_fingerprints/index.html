@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Same voices, different emotional fingerprints</title>
+<meta name="description" content="The same people are angrier about politics on X and happier on Instagram. Posting about your own life and quoting other people account for most of the gap.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Same voices, different emotional fingerprints">
+<meta property="og:description" content="The same people are angrier about politics on X and happier on Instagram. Posting about your own life and quoting other people account for most of the gap.">
+<meta property="og:url" content="https://miandari.dev/emotional_fingerprints">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://miandari.dev/emotional_fingerprints">
+<link rel="icon" href="/favicon.ico">
+<script>document.documentElement.dataset.theme='light';try{if(localStorage.getItem('theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400..700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#f6f6f7;--card:#fff;--line:#dddce1;--ink:#1e1c1f;--muted:#54515a;--anger:#A3434A;--happy:#A97C14;--other:#6B6871;--self:#7262A8;--quote:#009E73;--react:#D98A1F;--pol:#C65300;--non:#0A6FAE;--ig:#C13584;--tt:#3F7D93;--wash:rgba(30,28,31,.055);--sh:0 1px 2px rgba(0,0,0,.04),0 12px 32px rgba(0,0,0,.08);color-scheme:light}
+:root[data-theme="dark"]{--bg:#0d0d10;--card:#17171c;--line:#36363f;--ink:#f7f6f9;--muted:#b4b1bc;--anger:#EE7C84;--happy:#E3B853;--other:#9A97A1;--self:#A497DB;--quote:#35BD93;--react:#E9A94D;--pol:#F08A45;--non:#5DB2E8;--ig:#E86DB2;--tt:#7DB6CA;--wash:rgba(242,243,245,.06);--sh:0 1px 2px rgba(0,0,0,.5),0 12px 32px rgba(0,0,0,.55);color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--ink);text-underline-offset:2px}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:4px}
+code,pre{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw)}
+.scroll{overflow-x:auto}
+
+/* header */
+.top{position:relative;padding-top:clamp(92px,13vh,132px);padding-bottom:clamp(28px,5vh,48px)}
+.tbar{position:absolute;top:12px;right:max(16px,4vw)}
+.home{position:absolute;top:12px;left:max(16px,4vw);display:inline-flex;align-items:center;gap:12px;min-height:44px;font:600 19px/1 Newsreader,Georgia,serif;letter-spacing:-.01em;color:var(--ink);text-decoration:none}
+.home img{width:40px;height:40px;border-radius:50%;display:block}
+h1,h2,h3{font-family:Newsreader,"Iowan Old Style",Georgia,serif}
+h1{text-wrap:balance;font-size:clamp(32px,4.5vw,54px);line-height:1.04;letter-spacing:-.022em;font-weight:600;margin:0 0 22px;max-width:18em}
+.au{margin:0 0 6px;font-size:17px;line-height:1.5;max-width:60em}
+.au sup,.af sup{font-size:.68em;line-height:0}
+.af{margin:0 0 26px;font-size:13px;color:var(--muted);max-width:70ch}
+.ld{margin:0 0 26px;font-size:17px;line-height:1.5;max-width:40em;text-wrap:pretty}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.bt{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:500;font-size:15px;text-decoration:none;cursor:pointer}
+.bt:hover:not(:disabled){border-color:var(--ink)}
+.bt.pri{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.bt:disabled{color:var(--muted);background:transparent;border-style:dashed;cursor:not-allowed}
+.ib{width:44px;height:44px;display:inline-grid;place-items:center;border:0;background:none;border-radius:10px;cursor:pointer;color:var(--ink);flex:none}
+.ib:hover:not(:disabled){background:var(--wash)}
+.ib:disabled{opacity:.35;cursor:default}
+.ib svg{width:20px;height:20px}
+.badge{position:fixed;left:12px;bottom:12px;z-index:60;font-size:13px;font-weight:600;padding:4px 10px;border-radius:6px;background:var(--ink);color:var(--bg);pointer-events:none;opacity:.9}
+
+/* story. Phones and tablets: the figure sticks at the top and the step cards rise into the
+   strip below it, then slide under it, so the card in view is the active one (the first card
+   starts right under the figure). From 1100px: text column on the left, first card at the top. */
+.story{position:relative;max-width:1240px;margin:0 auto;padding:0 max(16px,4vw);display:grid;grid-template-columns:minmax(0,1fr)}
+.stw{grid-area:1/1;position:sticky;top:0;height:min(68svh,820px);align-self:start;z-index:2;padding:8px 0 10px;background:var(--bg)}
+.steps{grid-area:1/1;z-index:1;pointer-events:none;padding:calc(min(68svh,820px) + 4px) 0 40svh}
+.step{min-height:34svh;display:flex;align-items:flex-start;justify-content:center;padding-top:6px}
+.card{pointer-events:auto;max-width:540px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--sh)}
+.card h2{font-size:21px;line-height:1.2;margin:0 0 6px;font-weight:600;letter-spacing:-.01em}
+.card p{margin:0}
+@media (min-width:1100px){
+.story{grid-template-columns:minmax(0,330px) minmax(0,1fr);column-gap:clamp(32px,4vw,64px)}
+.stw{grid-area:1/2;height:100vh;height:100svh;padding:16px 0}
+.steps{grid-area:1/1;padding:16px 0 40vh}
+.step{min-height:64vh;align-items:center;justify-content:flex-start;padding-top:0}
+.step:first-child{align-items:flex-start;padding-top:20px}
+.card{background:none;border:0;box-shadow:none;border-radius:0;padding:2px 0 2px 20px;border-left:2px solid var(--line);transition:border-color .3s,color .3s}
+.step:not(.act) .card{color:var(--muted)}
+.step.act .card{border-left-color:var(--ink)}
+.card h2{font-size:24px}
+.card p{font-size:17px}
+}
+
+/* stage */
+.stage{position:relative;height:100%;margin:0;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+#view{position:relative;flex:1;min-height:0;--foot:112px;--foot3:150px;--sw:72px;--pc:11px}
+@media (min-width:620px){#view{--foot:150px;--foot3:176px;--sw:64px;--pc:14px}}
+.L{position:absolute;inset:0;padding:16px;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s linear .45s}
+.L.on{opacity:1;visibility:visible;transition:opacity .45s ease}
+.fh{margin:0;font-size:15px;font-weight:600;line-height:1.3}
+.k{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}
+.kl{background:var(--lib)}.kc{background:var(--con)}.kn{background:var(--nei)}
+.km{background:repeating-linear-gradient(135deg,var(--nei) 0 2px,transparent 2px 4px);box-shadow:inset 0 0 0 1px var(--nei)}
+.ctl{display:flex;align-items:center;gap:2px;padding:3px 6px;border-top:1px solid var(--line);flex:none}
+.dots{display:flex}
+.dots button{width:22px;height:44px;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center}
+.dots button::before{content:"";width:8px;height:8px;border-radius:50%;background:color-mix(in srgb,var(--muted) 45%,transparent);transition:background .2s,transform .2s}
+.dots button[aria-current="step"]::before{background:var(--ink);transform:scale(1.3)}
+.pos{display:none;min-width:4.5em;text-align:center;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+@media (max-width:560px){.dots{display:none}.pos{display:block}}
+.sp{flex:1}
+.tb{min-height:40px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:none;cursor:pointer;font-size:13px;font-weight:500}
+.tb:hover{border-color:var(--ink)}
+.tb[hidden]{display:none}
+
+/* close */
+.close{border-top:1px solid var(--line)}
+.close .wrap{padding-top:clamp(40px,7vh,72px);padding-bottom:clamp(56px,9vh,104px)}
+.close h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 18px;font-weight:600;letter-spacing:-.015em}
+.res{list-style:none;margin:0 0 28px;padding:0;border-top:1px solid var(--line);max-width:860px}
+.res li{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 16px;padding:14px 0;border-bottom:1px solid var(--line)}
+.res .rn{font-weight:600;font-size:17px;min-width:9.5em}
+.res span{color:var(--muted);font-size:15px}
+.bib{max-width:860px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.bibh{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 6px 6px 16px;border-bottom:1px solid var(--line)}
+.bibh h3{margin:0;font-size:15px;font-weight:600}
+pre{margin:0;padding:16px;overflow-x:auto;font-size:13px;line-height:1.6}
+.nums{max-width:860px;margin-top:20px}
+.nums summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;align-items:center}
+.nums h3{font-size:15px;margin:12px 0 4px}
+table{border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;margin:0 0 16px;min-width:100%}
+th,td{padding:6px 14px 6px 0;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:500;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+.L{display:flex;flex-direction:column;gap:10px}
+@media(min-width:1100px){.stage{width:100%;transition:height .45s ease,margin .45s ease}}
+:root[data-theme=dark] .dx{filter:invert(1)}
+.hd{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;min-height:40px}
+.hd .fh{flex:1 1 220px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;padding:2px;gap:2px}
+.seg button{min-height:36px;padding:0 14px;border:0;border-radius:8px;background:none;cursor:pointer;font-size:14px;font-weight:500;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--wash);color:var(--ink)}
+select{font:inherit;font-weight:500;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:42px;padding:0 10px;max-width:100%}
+.seg[hidden],select[hidden]{display:none}
+.nt{margin:0;font-size:13px;line-height:1.45;color:var(--muted)}
+#plot{flex:1;min-height:0;position:relative}#plot svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#plot text{fill:var(--ink);font-size:13px;font-variant-numeric:tabular-nums}#plot .m{fill:var(--muted)}#plot .b{font-weight:600}#plot .s{font-size:12px}#plot .xs{font-size:11px}
+/* platform comparison */
+.cmp{width:100%;font-size:16px;margin:0}.cmp th,.cmp td{white-space:normal;text-align:left;padding:14px 14px 14px 0;vertical-align:top;line-height:1.35}
+.cmp thead th{font:600 21px/1.2 Newsreader,Georgia,serif;color:var(--ink)}.cmp tbody th{color:var(--muted);width:24%}
+/* how a post gets its label */
+.pipe{margin:4px 0 14px;display:grid;gap:14px;grid-template-columns:repeat(3,1fr)}
+.pipe div{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg)}
+.pipe b{display:block;font:600 20px/1.2 Newsreader,Georgia,serif;margin-bottom:6px}.pipe p{margin:0;font-size:15px;line-height:1.5}
+.cats{list-style:none;margin:0 0 auto;padding:0;display:grid;gap:8px;font-size:15px}.cats i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:8px}
+/* prints */
+.prints{flex:1;min-height:0;display:flex;gap:12px}
+.pt{flex:1 1 0;display:flex;flex-direction:column;align-items:stretch;transition:flex-grow .6s,opacity .4s}
+.pt h3{margin:0;text-align:center;font-size:21px;font-weight:600}
+.pt svg{flex:1;min-height:0;width:100%}
+.pt.off{flex-grow:.0001;opacity:0;overflow:hidden;margin-left:-12px}
+.pt ul{list-style:none;margin:0 auto;padding:0;width:100%;max-width:230px;font-size:14px}
+.pt li{display:flex;align-items:center;gap:8px;padding:5px 2px;border-top:1px solid var(--line)}
+.pt li i{width:9px;height:9px;border-radius:50%;background:var(--c)}.pt li b{margin-left:auto;font:600 19px/1.1 Newsreader,Georgia,serif;font-variant-numeric:lining-nums tabular-nums}
+.pt li small{display:block;font-size:12px;color:var(--muted)}
+.lim{max-width:860px;margin:0 0 clamp(36px,6vh,60px);padding:0;list-style:none;border-top:1px solid var(--line)}
+.lim li{padding:14px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:11em 1fr;gap:4px 16px}.lim b{font-weight:600}
+@media(max-width:700px){.lim li{grid-template-columns:1fr}}
+@media(max-width:560px){
+.seg button{padding:0 9px;font-size:13px}.hd{gap:6px}
+.L{padding:12px;gap:6px}.cmp{font-size:12px}.cmp th,.cmp td{padding:9px 6px 9px 0}.cmp thead th{font-size:16px}.pipe{grid-template-columns:1fr;gap:8px}.pipe div{padding:10px 14px}.pipe p{font-size:13px;line-height:1.35}.pipe b{font-size:16px;margin-bottom:0}.pipe{margin-bottom:4px}.cats{font-size:12px;line-height:1.35;gap:3px}
+.prints{gap:14px}.pt.off{margin-left:-14px}.pt h3{font-size:17px}.pt li{gap:4px;font-size:12px;padding:4px 0}.pt li i{width:7px;height:7px}.pt li b{font-size:15px}.pt li small{display:none}}
+</style>
+</head>
+<body>
+<header class="top wrap">
+  <a class="home" href="/"><img src="/images/headshot-small.jpg" width="40" height="40" alt="">Mostafa Miandari Hossein</a>
+  <div class="tbar"><button class="ib" id="theme" aria-label="Switch between light and dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button></div>
+  <h1>Same voices, different emotional fingerprints: The prominence of political anger varies with platform affordances</h1>
+  <p class="au">Mostafa Miandari Hossein, Cendri A. Hutcherson</p>
+  <p class="af">Department of Psychology, University of Toronto Scarborough</p>
+  <p class="ld">Is angry political discourse an inevitable result of platforms that reward engagement, or do different platforms bring out different emotions? We compared 241,127 posts on the same 20 topics across X, Bluesky and Instagram, and then 602 accounts with themselves on X and Instagram.</p>
+  <nav class="btns" aria-label="Paper links">
+    <a class="bt pri" href="https://doi.org/10.31234/fku7m">Paper (PsyArXiv)</a>
+    <a class="bt" href="https://github.com/Miandari/social-media-emotional-fingerprints">Code and classifiers</a>
+    <a class="bt" href="https://mostafamiandari.substack.com/p/are-we-doomed-to-rage">Blog post</a>
+  </nav>
+</header>
+
+<main class="story" id="story">
+  <div class="stw">
+    <figure class="stage" aria-describedby="alt">
+      <div id="view">
+        <div class="L" id="Lcmp">
+          <div class="hd"><p class="fh">Three platforms that combine their features differently</p></div>
+          <table class="cmp"><thead><tr><th></th><th>X</th><th>Bluesky</th><th>Instagram</th></tr></thead><tbody>
+          <tr><th>Default feed</th><td>Ranked by engagement</td><td>Chronological</td><td>Ranked by engagement</td></tr>
+          <tr><th>Quote-posts</th><td>Yes</td><td>Yes</td><td>No</td></tr>
+          <tr><th>Posts are mostly</th><td>Text</td><td>Text</td><td>Images and video</td></tr>
+          <tr><th>Accounts</th><td>Often pseudonymous</td><td>Often pseudonymous</td><td>Linked to a person</td></tr></tbody></table>
+          <p class="nt">Bluesky also offers personalised and user-built feeds.</p>
+        </div>
+        <div class="L" id="Lpipe">
+          <div class="hd"><p class="fh">How a post gets its label</p></div>
+          <div class="pipe">
+            <div><b>A judge</b><p>GPT-4.1 labels a random sample of posts from every topic and account. It agreed with human raters about as well as they agreed with each other (κ = 0.60 for emotion).</p></div>
+            <div><b>A classifier</b><p>A small regression model, trained to reproduce the judge’s labels, scores every post. It is public and cheap to run.</p></div>
+            <div><b>A correction</b><p>Prediction-powered inference compares the two on the sample and corrects the classifier’s counts.</p></div>
+          </div>
+          <ul class="cats"><li><i style="--c:var(--anger)"></i>Anger: also criticism, frustration, defiance and out-group animosity</li><li><i style="--c:var(--happy)"></i>Happiness: also celebration, gratitude, pride and approval</li><li><i style="--c:var(--other)"></i>Other: sadness, fear, disgust and surprise</li></ul>
+        </div>
+        <div class="L" id="Lpr">
+          <div class="hd"><p class="fh" id="prh"></p><select id="topic" aria-label="Topic" hidden></select></div>
+          <div class="prints" id="prints"></div>
+          <p class="nt" id="prn"></p>
+        </div>
+        <div class="L" id="Lch">
+          <div class="hd"><p class="fh" id="chh"></p><div class="seg" id="scp" role="group" aria-label="Platform" hidden><button type="button" data-s="x" aria-pressed="true">X</button><button type="button" data-s="instagram" aria-pressed="false">Instagram</button><button type="button" data-s="x_minus_instagram" aria-pressed="false">Δ</button></div><div class="seg" id="emo" role="group" aria-label="Emotion"><button type="button" data-e="anger" aria-pressed="true">Anger</button><button type="button" data-e="happiness" aria-pressed="false">Happiness</button></div></div>
+          <div id="plot"></div>
+          <p class="nt" id="chn"></p>
+        </div>
+      </div>
+      <div class="ctl" id="ctl">
+        <button class="ib" id="prev" aria-label="Previous step"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <div class="dots" id="dots" role="group" aria-label="Story steps"></div><span class="pos" id="pos"></span>
+        <button class="ib" id="next" aria-label="Next step"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        <span class="sp"></span>
+        <button class="ib" id="rep" aria-label="Replay this step"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
+      </div>
+      <p class="sr" id="alt" aria-live="polite"></p>
+    </figure>
+  </div>
+  <div class="steps">
+    <section class="step" data-i="0"><div class="card"><h2>People get their news in new places</h2><p>In 2020, more US adults regularly got news on Twitter than on Instagram or TikTok. By 2026 both were about twice as common as X. Among adults under 30, 43% regularly get news on Instagram, 39% on TikTok and 18% on X.</p></div></section>
+    <section class="step" data-i="1"><div class="card"><h2>The evidence comes mostly from Twitter</h2><p>Leading theories trace online outrage to features most platforms share: engagement ranking and public metrics. But most of the evidence comes from Twitter. If those features were enough, Instagram should be angry too. These three platforms let us check.</p></div></section>
+    <section class="step" data-i="2"><div class="card"><h2>How we measured emotion</h2><p>We labelled each post as angry, happy, another emotion or neutral. The shares that follow are shares of emotional posts, which are about 80% of posts on each platform.</p></div></section>
+    <section class="step" data-i="3"><div class="card"><h2>X and Bluesky are mostly angry, Instagram mostly happy</h2><p>Anger made up 53% of emotional posts on X, 61% on Bluesky and 32% on Instagram, averaged over the same 20 topics. X and Bluesky did not differ significantly in anger, even though Bluesky’s default feed is chronological.</p></div></section>
+    <section class="step" data-i="4"><div class="card"><h2>Each platform has an emotional fingerprint</h2><p>Each print is all the emotional posts on one platform, coloured by emotion. Pick a topic to see how its prints differ. For Charlie Kirk, the most common emotion on Instagram was sadness (44%), which is counted under Other.</p></div></section>
+    <section class="step" data-i="5"><div class="card"><h2>All 20 topics point the same way</h2><p>On every topic, anger was more common on X and Bluesky than on Instagram, and happiness was more common on Instagram. On average, anger was 21.6 points higher on X than on Instagram.</p></div></section>
+    <section class="step" data-i="6"><div class="card"><h2>The same people change too</h2><p>Instagram could simply have happier people. So we compared 602 politicians and influencers with themselves. Each dot is one account. Anger was more common on X for 77% of them, and happiness was more common on Instagram for 75%.</p></div></section>
+    <section class="step" data-i="7"><div class="card"><h2>It is not only politics</h2><p>Non-political posts were less angry and happier on both platforms, but the gap stayed: 8.4 points more anger on X, and 13.1 points more happiness on Instagram.</p></div></section>
+    <section class="step" data-i="8"><div class="card"><h2>People do different things on each platform</h2><p>The same accounts posted about their own lives more on Instagram (self-presentation). On X, 24% of their emotional posts were quote-tweets, a format Instagram lacks. Addressing others without quoting them was more common on Instagram.</p></div></section>
+    <section class="step" data-i="9"><div class="card"><h2>Reactivity depends on the quote-tweet</h2><p>Reactivity is addressing a specific person or group. On Instagram, accounts that did it more were happier and less angry. On X there was no clear link overall until quote-tweets were removed (green); then more reactive accounts were happier there too. An account’s quote-tweets were 4.6 points angrier than its other posts.</p></div></section>
+    <section class="step" data-i="10"><div class="card"><h2>Posting about yourself goes with less anger</h2><p>Accounts that posted more about their own lives were less angry and happier, on both platforms. The more this shifted between platforms (Δ), the more the emotions shifted.</p></div></section>
+    <section class="step" data-i="11"><div class="card"><h2>Two behaviours account for most of the gap</h2><p>Together, the measured behaviours accounted for 70% of the anger gap and 82% of the happiness gap. Self-presentation was the largest part and quote-tweeting the second. The residual is the gap expected for an account that behaves the same way on both platforms.</p></div></section>
+  </div>
+</main>
+
+<section class="close" id="resources">
+  <div class="wrap">
+    <h2>What this can’t show</h2>
+    <ul class="lim">
+      <li><b>Cause</b><span>People chose what to post, so the design can’t establish that quoting causes anger. Anger may also lead people to quote.</span></li>
+      <li><b>Everyone</b><span>The 602 accounts have large followings, and staff may write for some of them. Typical users may differ.</span></li>
+      <li><b>The feed</b><span>We measured what people posted, not what they saw. A ranking effect of similar size on X and Instagram would not show up here.</span></li>
+      <li><b>The audience</b><span>People write for a different audience on each platform, and that may be part of the difference.</span></li>
+    </ul>
+    <h2>Paper, code and classifiers</h2>
+    <ul class="res">
+      <li><a class="rn" href="https://doi.org/10.31234/fku7m">Paper</a><span>PsyArXiv, doi.org/10.31234/fku7m</span></li>
+      <li><a class="rn" href="https://github.com/Miandari/social-media-emotional-fingerprints">Code and data</a><span>Summary data behind every figure; post text is not shared</span></li>
+      <li><a class="rn" href="https://github.com/Miandari/social-media-emotional-fingerprints/tree/main/classifiers">Classifiers</a><span>Label the emotion of new posts</span></li>
+      <li><a class="rn" href="https://mostafamiandari.substack.com/p/are-we-doomed-to-rage">Blog post</a><span>A shorter, less formal version</span></li>
+    </ul>
+    <div class="bib"><div class="bibh"><h3>Cite</h3><button class="tb" id="copy">Copy BibTeX</button></div>
+<pre id="bib"><code>@misc{miandarihossein2026fingerprints,
+  title     = {Same voices, different emotional fingerprints: The prominence of political anger varies with platform affordances},
+  author    = {Miandari Hossein, Mostafa and Hutcherson, Cendri A.},
+  year      = {2026},
+  publisher = {PsyArXiv},
+  doi       = {10.31234/fku7m},
+  url       = {https://doi.org/10.31234/fku7m}
+}</code></pre></div>
+    <details class="nums"><summary>Sources for the introduction</summary><ul class="res" style="margin:0">
+      <li><span>News use: <a href="https://www.pewresearch.org/journalism/fact-sheet/social-media-and-news-fact-sheet/">Pew Research Center, Social Media and News Fact Sheet</a>, 2026</span></li>
+      <li><span>Features and outrage: Brady, Crockett and Van Bavel, <a href="https://doi.org/10.1177/1745691620917336">The MAD model of moral contagion</a>, 2020; Harris, Rathje, Robertson and Van Bavel, <a href="https://ijoc.org/index.php/ijoc/article/view/19014">The SPIR framework of social media and polarization</a>, 2023</span></li>
+      <li><span>Where the evidence comes from: Kubin and von Sikorski, <a href="https://doi.org/10.1080/23808985.2021.1976070">The role of (social) media in political polarization</a>, 2021</span></li></ul></details>
+    <details class="nums"><summary>Numbers behind the figures</summary><div id="tables"></div></details>
+  </div>
+</section>
+<noscript><p class="wrap">The figures on this page need JavaScript.</p></noscript>
+<script>
+{
+const D={"topics":{"Big Beautiful Bill":{"bluesky":[76.24542,10.44146,13.31312],"instagram":[45.55568,41.30267,13.14164],"x":[52.52899,37.25812,10.21289]},"Charlie Kirk":{"bluesky":[63.01768,11.37475,25.60757],"instagram":[13.25557,38.46393,48.2805],"x":[36.19201,19.14116,44.66683]},"Congress":{"bluesky":[75.03119,10.18842,14.78039],"instagram":[18.99079,67.00566,14.00354],"x":[66.56152,22.89273,10.54575]},"DOGE":{"bluesky":[72.11691,4.2868,23.59629],"instagram":[36.33572,42.18033,21.48395],"x":[55.64593,28.4491,15.90498]},"Donald Trump":{"bluesky":[78.64594,6.68835,14.66571],"instagram":[42.7217,46.73496,10.54334],"x":[54.6015,28.27169,17.12681]},"Elon Musk":{"bluesky":[73.26757,7.43498,19.29745],"instagram":[29.21574,52.59509,18.18917],"x":[35.57023,43.70885,20.72091]},"Immigration Raids":{"bluesky":[62.91962,7.87662,29.20376],"instagram":[54.36246,25.15535,20.48219],"x":[71.03685,10.97098,17.99216]},"Inauguration 2025":{"bluesky":[54.11378,16.66106,29.22516],"instagram":[32.78575,59.96378,7.25047],"x":[43.89097,30.604,25.50503]},"Kamala Harris":{"bluesky":[63.37362,21.61986,15.00652],"instagram":[26.07195,64.73999,9.18805],"x":[59.94261,27.39257,12.66481]},"Kilmar Abrego Garcia":{"bluesky":[66.59164,10.37316,23.0352],"instagram":[62.91624,23.21806,13.8657],"x":[79.67016,10.44515,9.88469]},"LA Wildfire":{"bluesky":[18.8636,20.42768,60.70873],"instagram":[4.67103,59.24717,36.08179],"x":[25.64367,33.59424,40.76208]},"Luigi Mangione":{"bluesky":[54.00695,22.30459,23.68846],"instagram":[34.39842,51.45476,14.14682],"x":[54.11508,22.31094,23.57398]},"MAGA":{"bluesky":[82.51361,11.55471,5.93168],"instagram":[41.20089,52.24842,6.55069],"x":[64.25821,30.49499,5.2468]},"MAHA":{"bluesky":[69.74147,14.23075,16.02779],"instagram":[37.6782,52.16821,10.15359],"x":[42.51643,45.09791,12.38566]},"No Kings Protests":{"bluesky":[55.29396,33.46049,11.24555],"instagram":[46.84216,47.2995,5.85833],"x":[59.80318,24.83869,15.35813]},"Tariff":{"bluesky":[66.34057,9.11404,24.54539],"instagram":[36.27648,42.32957,21.39395],"x":[53.78969,20.42653,25.78378]},"TikTok Ban":{"bluesky":[47.37112,15.79,36.83887],"instagram":[7.80364,75.3229,16.87346],"x":[54.8034,20.26569,24.93091]},"US Election 2024":{"bluesky":[28.32374,28.00166,43.6746],"instagram":[11.649,82.65725,5.69375],"x":[45.64512,26.78122,27.57366]},"US-Iran Strikes":{"bluesky":[63.39978,4.58011,32.02012],"instagram":[23.85754,31.51099,44.63147],"x":[52.99946,13.6749,33.32565]},"Zohran Mamdani":{"bluesky":[51.244,37.44022,11.31579],"instagram":[29.97798,62.1246,7.89743],"x":[58.8562,29.04772,12.09607]}},"posts":{"Big Beautiful Bill":{"x":4405,"bluesky":4495,"instagram":4378},"Charlie Kirk":{"x":2647,"bluesky":7397,"instagram":2636},"Congress":{"x":4453,"bluesky":4485,"instagram":2955},"DOGE":{"x":4495,"bluesky":4496,"instagram":2182},"Donald Trump":{"x":5639,"bluesky":4390,"instagram":6159},"Elon Musk":{"x":4137,"bluesky":4315,"instagram":4947},"Immigration Raids":{"x":4136,"bluesky":3882,"instagram":2474},"Inauguration 2025":{"x":4444,"bluesky":4475,"instagram":2701},"Kamala Harris":{"x":4702,"bluesky":4552,"instagram":2658},"Kilmar Abrego Garcia":{"x":2308,"bluesky":4494,"instagram":2345},"LA Wildfire":{"x":5123,"bluesky":5022,"instagram":3088},"Luigi Mangione":{"x":3676,"bluesky":4091,"instagram":2554},"MAGA":{"x":4419,"bluesky":4490,"instagram":2776},"MAHA":{"x":4494,"bluesky":4499,"instagram":2305},"No Kings Protests":{"x":4451,"bluesky":4368,"instagram":2593},"Tariff":{"x":4445,"bluesky":4493,"instagram":4463},"TikTok Ban":{"x":4135,"bluesky":4490,"instagram":3670},"US Election 2024":{"x":5067,"bluesky":4984,"instagram":2282},"US-Iran Strikes":{"x":4498,"bluesky":4496,"instagram":2151},"Zohran Mamdani":{"x":4491,"bluesky":4494,"instagram":3237},"All topics":{"x":86165,"bluesky":92408,"instagram":62554}},"prof":{"x":{"anger":[53.40356,47.45507,59.35205],"happiness":[26.28336,21.88135,30.68537],"other_emotion":[20.31308,15.38826,25.2379],"emotional":[78.92261,74.63555,83.20966]},"bluesky":{"anger":[61.12111,53.61621,68.626],"happiness":[15.19249,10.8065,19.57847],"other_emotion":[23.68641,17.68599,29.68683],"emotional":[80.56276,76.40972,84.7158]},"instagram":{"anger":[31.82835,24.61374,39.04296],"happiness":[50.88616,43.62623,58.14609],"other_emotion":[17.28549,11.51552,23.05547],"emotional":[80.13533,75.08966,85.181]}},"user":{"anger":{"x":[45.94228,44.1307,47.69649],"instagram":[34.64502,32.72444,36.5377],"x_minus_instagram":[11.29726,9.92229,12.68918]},"anger_political":{"x":[54.51227,52.60486,56.3386],"instagram":[43.85524,41.77371,45.81637],"x_minus_instagram":[10.65703,9.20105,12.27611]},"anger_nonpolitical":{"x":[22.32622,20.61372,24.25474],"instagram":[13.92983,12.47347,15.39858],"x_minus_instagram":[8.39639,6.50009,10.37841]},"happiness":{"x":[38.31139,36.51053,40.19404],"instagram":[51.25443,49.19675,53.30857],"x_minus_instagram":[-12.94304,-14.4848,-11.48286]},"happiness_political":{"x":[31.75008,29.77661,33.70648],"instagram":[43.10157,40.9193,45.18253],"x_minus_instagram":[-11.35148,-12.99847,-9.73602]},"happiness_nonpolitical":{"x":[55.86074,53.58175,57.9743],"instagram":[68.98464,66.92897,71.08962],"x_minus_instagram":[-13.12389,-15.39251,-10.97969]},"other_emotion":{"x":[15.74633,14.8789,16.6814],"instagram":[14.10055,13.24764,14.97435],"x_minus_instagram":[1.64578,0.79432,2.51468]},"other_emotion_political":{"x":[13.73765,12.78388,14.78079],"instagram":[13.04319,12.04863,14.06149],"x_minus_instagram":[0.69446,-0.30262,1.73678]},"other_emotion_nonpolitical":{"x":[21.81304,20.36431,23.35111],"instagram":[17.08553,15.63823,18.56668],"x_minus_instagram":[4.72751,2.85748,6.6227]},"emotional":{"x":[81.49424,80.19588,82.71307],"instagram":[82.73127,81.40565,83.97037],"x_minus_instagram":[-1.23703,-2.19537,-0.20751]},"emotional_political":{"x":[83.43127,82.00413,84.825],"instagram":[84.23197,82.78638,85.60666],"x_minus_instagram":[-0.80071,-1.8255,0.22945]},"emotional_nonpolitical":{"x":[77.29599,75.71249,78.74255],"instagram":[79.75262,78.28568,81.2507],"x_minus_instagram":[-2.45663,-4.14938,-0.65691]},"anger_of_all_posts":{"x":[38.0236,36.36474,39.64686],"instagram":[28.81496,27.18185,30.4106],"x_minus_instagram":[9.20864,8.03787,10.44302]},"happiness_of_all_posts":{"x":[31.23769,29.71837,32.76755],"instagram":[42.80179,40.92534,44.66666],"x_minus_instagram":[-11.5641,-12.83698,-10.29979]},"nonquote_reactivity":{"x":[13.35547,12.55393,14.18998],"instagram":[20.16947,19.05612,21.3958],"x_minus_instagram":[-6.81399,-8.01934,-5.62157]},"self_presentation":{"x":[34.86535,33.31072,36.43769],"instagram":[49.18378,47.20349,51.1385],"x_minus_instagram":[-14.31843,-15.86873,-12.73702]},"reactivity":{"x":[34.51898,32.94769,36.22931],"instagram":[20.16947,19.05612,21.3958],"x_minus_instagram":[14.34952,12.76049,15.99867]},"quote_tweeting":{"x":[23.68896,22.04368,25.40136],"instagram":[0.0,0.0,0.0],"x_minus_instagram":[23.68896,22.04368,25.40136]}},"sign":{"anger":[463,139,76.9103],"happiness":[449,153,74.58472],"reactivity":[457,145,75.91362],"nonquote_reactivity":[406,196,67.44186],"self_presentation":[461,141,76.57807]},"dec":{"anger":{"nonquote_reactivity":[-0.02403,-0.77362,0.75027],"slope_nonquote_reactivity":[0.00353,-0.11209,0.10946],"self_presentation":[4.93827,3.64321,6.40334],"slope_self_presentation":[-0.34489,-0.42908,-0.26144],"quote_tweeting":[2.95307,1.29162,4.72305],"slope_quote_tweeting":[0.12466,0.05409,0.19958],"residual":[3.42995,1.49125,5.33639],"gap":[11.29726,9.92229,12.68918],"total_contribution":[7.86731,6.11998,9.65016],"percent_explained":[69.63911,54.27484,86.33168],"r_squared_pct":[25.40299,17.77814,34.95982]},"happiness":{"nonquote_reactivity":[-0.36481,-1.10409,0.37802],"slope_nonquote_reactivity":[0.05354,-0.05483,0.16474],"self_presentation":[-7.66664,-9.43471,-6.08338],"slope_self_presentation":[0.53544,0.44589,0.62781],"quote_tweeting":[-2.54331,-4.28411,-0.82692],"slope_quote_tweeting":[-0.10736,-0.17987,-0.03464],"residual":[-2.36828,-4.25662,-0.57788],"gap":[-12.94304,-14.4848,-11.48286],"total_contribution":[-10.57476,-12.45061,-8.66615],"percent_explained":[81.7023,67.90291,95.36665],"r_squared_pct":[41.76452,32.87238,51.88588]},"both":{"gap_correlation":[-0.8641,-0.89848,-0.82422],"mean_shift_nonquote_reactivity":[-6.81399,-8.01934,-5.62157],"vif_nonquote_reactivity":[1.19134,1.11224,1.30709],"mean_shift_self_presentation":[-14.31843,-15.86873,-12.73702],"vif_self_presentation":[1.18284,1.10819,1.28897],"r_self_presentation_nonquote_reactivity":[0.34716,0.25377,0.43381],"mean_shift_quote_tweeting":[23.68896,22.04368,25.40136],"vif_quote_tweeting":[1.13472,1.07531,1.22797],"r_quote_tweeting_nonquote_reactivity":[-0.28849,-0.36968,-0.20397],"r_quote_tweeting_self_presentation":[-0.27685,-0.3654,-0.17965]}},"quote":{"user":[4.56677,2.42281,7.0368],"bluesky":[6.27857,2.87099,9.68616],"x":[8.57317,5.1669,11.97945]},"fit":{"reactivity":{"anger":{"x":{"x":[-5.0,95.0],"l":{"all":[0.11461,41.93443,0.1,0],"political":[0.2113,47.18888,0.18,1],"nonpolitical":[0.14054,17.43728,0.15,0],"no_quote_tweets":[-0.2548,49.41375,-0.14,0]}},"instagram":{"x":[-6.0,76.0],"l":{"all":[-0.3695,42.027,-0.22,1],"political":[-0.34111,50.65623,-0.19,1],"nonpolitical":[-0.12159,16.34388,-0.1,0]}},"x_minus_instagram":{"x":[-44.0,80.0],"l":{"all":[0.11852,9.59337,0.14,0],"political":[0.13425,8.76677,0.15,0],"nonpolitical":[0.28839,4.24713,0.32,1],"no_quote_tweets":[-0.12881,9.89391,-0.11,0]}}},"happiness":{"x":{"x":[-5.0,95.0],"l":{"all":[-0.07486,40.89017,-0.06,0],"political":[-0.13454,36.45506,-0.11,0],"nonpolitical":[-0.09485,59.18187,-0.08,0],"no_quote_tweets":[0.37379,32.48484,0.2,1]}},"instagram":{"x":[-6.0,76.0],"l":{"all":[0.48753,41.50055,0.27,1],"political":[0.46393,33.87495,0.24,1],"nonpolitical":[0.29666,63.03705,0.17,1]}},"x_minus_instagram":{"x":[-44.0,80.0],"l":{"all":[-0.09177,-11.67849,-0.1,0],"political":[-0.10635,-9.86852,-0.11,0],"nonpolitical":[-0.19112,-10.34786,-0.16,0],"no_quote_tweets":[0.26858,-11.47027,0.21,1]}}}},"self_presentation":{"anger":{"x":{"x":[-3.0,94.0],"l":{"all":[-0.45224,61.683,-0.39,1],"political":[-0.45646,70.43034,-0.39,1],"nonpolitical":[-0.44786,37.93019,-0.46,1],"no_quote_tweets":[-0.42651,60.65154,-0.4,1]}},"instagram":{"x":[-8.0,100.0],"l":{"all":[-0.39198,53.88525,-0.42,1],"political":[-0.37769,62.38249,-0.37,1],"nonpolitical":[-0.26965,27.16692,-0.41,1]}},"x_minus_instagram":{"x":[-80.0,56.0],"l":{"all":[-0.37901,5.88012,-0.48,1],"political":[-0.3534,5.6464,-0.42,1],"nonpolitical":[-0.24188,4.94109,-0.28,1],"no_quote_tweets":[-0.34427,6.03764,-0.43,1]}}},"happiness":{"x":{"x":[-3.0,94.0],"l":{"all":[0.5929,17.60768,0.5,1],"political":[0.55725,12.3519,0.45,1],"nonpolitical":[0.65714,32.96572,0.54,1],"no_quote_tweets":[0.54199,19.1294,0.49,1]}},"instagram":{"x":[-8.0,100.0],"l":{"all":[0.52641,25.4007,0.52,1],"political":[0.47035,20.05885,0.44,1],"nonpolitical":[0.50895,43.95981,0.51,1]}},"x_minus_instagram":{"x":[-80.0,56.0],"l":{"all":[0.57792,-4.73572,0.63,1],"political":[0.52367,-3.91153,0.56,1],"nonpolitical":[0.49281,-6.05278,0.43,1],"no_quote_tweets":[0.55777,-5.31831,0.61,1]}}}}}};
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)'),WIDE=matchMedia('(min-width: 1100px)');
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,ease=t=>t<.5?4*t*t*t:1-((-2*t+2)**3)/2;
+const f1=v=>(v<=-.05?'−':'')+Math.abs(v).toFixed(1),sg=v=>(v>=.05?'+':'')+f1(v),pc=v=>Math.round(v)+'%';
+const PL=[['x','X'],['bluesky','Bluesky'],['instagram','Instagram']],EM=[['anger','Anger'],['happy','Happiness'],['other','Other']];
+let emo='anger',scope='x',topic='All 20 topics';
+
+/* ---------- prints: each emotion takes its share of the turn on every ring ---------- */
+function arc(e,rad,st,len){
+  const gap=Math.min(.12,3.5/rad,len/3),n=Math.max(4,Math.round(len*rad/(e==='anger'?6:3)));let d='';
+  for(let i=0;i<=n;i++){const a=st+gap+(len-2*gap)*i/n,w=e==='anger'?(i%2?2.1:-2.1):e==='happy'?1.6*Math.sin(a*9):0,r=rad+w+rad*.035*Math.sin(3*a+1);d+=(i?'L':'M')+(r*Math.cos(a)).toFixed(1)+' '+(r*Math.sin(a)*1.16).toFixed(1)}
+  return d;
+}
+$('#prints').innerHTML=PL.map(([k,n])=>`<div class="pt" data-k="${k}"><h3>${n}</h3><svg viewBox="-150 -172 300 344" aria-hidden="true">${EM.map(([e])=>`<path fill="none" stroke="var(--${e})" stroke-width="${e==='other'?2.6:3}" stroke-linecap="round" stroke-linejoin="round"${e==='other'?' stroke-dasharray=".1 7"':''}/>`).join('')}</svg><ul>${EM.map(([e,l])=>`<li><i style="--c:var(--${e})"></i><span>${l}<small></small></span><b></b></li>`).join('')}</ul></div>`).join('');
+const PT=Object.fromEntries($$('.pt').map(e=>[e.dataset.k,e]));
+let now={x:[33.3,33.3,33.4],bluesky:[33.3,33.3,33.4],instagram:[33.3,33.3,33.4]},from=now;
+function drawPrint(k,s){
+  const P=$$('path',PT[k]),ds=['','',''],T=s[0]+s[1]+s[2];
+  for(let r=0;r<17;r++){let a=-1.1-r*.085;for(let j=0;j<3;j++){const L=s[j]/T*2*Math.PI;ds[j]+=arc(EM[j][0],9+r*8,a,L);a+=L}}
+  ds.forEach((d,j)=>P[j].setAttribute('d',d));
+  $$('b',PT[k]).forEach((b,j)=>b.textContent=pc(s[j]));
+}
+const prof=(o,k,ms)=>ms.map(m=>o[k]?o[k][m]:o[m][k]);
+const PRT={
+ all:()=>({h:'Share of emotional posts, averaged across 20 topics',n:'Each colour’s share of a print is that emotion’s share of the emotional posts. Ranges are 95% confidence intervals across topics.',v:Object.fromEntries(PL.map(([k])=>[k,prof(D.prof,k,['anger','happiness','other_emotion'])]))}),
+ topic:()=>topic==='All 20 topics'?{...PRT.all(),h:'Emotional posts on each platform'}:({h:'Emotional posts about one topic',n:`${topic}: `+PL.map(([k,n])=>`${D.posts[topic][k].toLocaleString('en-US')} posts on ${n}`).join(', ')+'.',v:Object.fromEntries(PL.map(([k])=>[k,D.topics[topic][k].map(v=>[v])]))}),
+ user:()=>({h:'The same 602 accounts on two platforms',n:`${D.sign.anger[0]} of the 602 accounts were angrier on X, and ${D.sign.happiness[0]} were happier on Instagram. Ranges are 95% bootstrap confidence intervals across accounts.`,v:Object.fromEntries(['x','instagram'].map(k=>[k,['anger','happiness','other_emotion'].map(m=>D.user[m][k])]))})};
+function prints(kind){return{L:'pr',d:1100,ph:W=>W<500?W*.36+130:W*.38+190,start(){const S=PRT[kind]();$('#prh').textContent=S.h;$('#prn').textContent=S.n;$('#topic').hidden=kind!=='topic';PT.bluesky.classList.toggle('off',!S.v.bluesky);PT.bluesky.setAttribute('aria-hidden',!S.v.bluesky);for(const k in S.v)$$('small',PT[k]).forEach((e,j)=>{const c=S.v[k][j];e.textContent=c.length>1?`${f1(c[1])} to ${f1(c[2])}`:''});from=now;this.S=S},
+ draw(p){const S=this.S,t=ease(p),n={...now};for(const k in S.v){n[k]=S.v[k].map((c,j)=>lerp(from[k][j],c[0],t));drawPrint(k,n[k])}now=n}}}
+
+/* ---------- charts ---------- */
+const plot=$('#plot');
+const T=(x,y,s,c='',a='start')=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" class="${c}" text-anchor="${a}">${s}</text>`;
+const LN=(x1,y1,x2,y2,c='var(--line)',w=1,x='')=>`<path d="M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="${c}" stroke-width="${w}" fill="none" ${x}/>`;
+const mark=(k,x,y,c,r=6)=>k==='x'?`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`:k==='instagram'?`<circle cx="${x}" cy="${y}" r="${r-1}" fill="var(--card)" stroke="${c}" stroke-width="2.4"/>`:`<rect x="${x-r*.8}" y="${y-r*.8}" width="${r*1.6}" height="${r*1.6}" fill="${c}" opacity=".55" transform="rotate(45 ${x} ${y})"/>`;
+const col=()=>emo==='anger'?'var(--anger)':'var(--happy)';
+function key(x,y,ks,c='var(--ink)'){let s='';for(const k of ks){s+=mark(k,x+6,y-4,c)+T(x+18,y,PL.find(q=>q[0]===k)[1]);x+=k==='bluesky'?86:k==='x'?46:90}return s}
+const axis=(X,y0,y1,ts,u='%')=>ts.map(t=>LN(X(t),y0,X(t),y1)+T(X(t),y1+18,t+u,'m','middle')).join('');
+const CH={
+ topics:{h:()=>`Share of emotional posts that were ${emo==='anger'?'angry':'happy'}, by topic`,n:()=>'Sorted by the share on Instagram. Click or tap a topic to see its prints.',t:1,
+  draw(W,H,p){const j=emo==='anger'?0:1,l=W<480?128:160,X=v=>l+(W-l-18)*v/90,R=Object.entries(D.topics).sort((a,b)=>b[1].instagram[j]-a[1].instagram[j]),y0=26,h=(H-y0-24)/R.length,t=ease(p);
+   return key(l-6>90&&W<480?0:l,12,['x','bluesky','instagram'],col())+axis(X,y0,H-24,[0,30,60,90])+R.map(([n,v],i)=>{const y=y0+h*(i+.5),g=v.instagram[j],a=PL.map(([k])=>lerp(g,v[k][j],t));return `<g data-t="${n}" style="cursor:pointer"><rect x="0" y="${y-h/2}" width="${W}" height="${h}" fill="transparent"/>${T(0,y+4,n).replace('<text',`<text style="font-size:${Math.min(13,h*.92).toFixed(1)}px"`)}${LN(X(Math.min(...a)),y,X(Math.max(...a)),y,'var(--line)',3)}${['bluesky','x','instagram'].map(k=>mark(k,X(a[PL.findIndex(q=>q[0]===k)]),y,col(),Math.min(6,h*.32))).join('')}</g>`}).join('')}},
+
+ news:{h:()=>'US adults who regularly get news on each platform',n:()=>'Pew Research Center, surveys of US adults, 2020 to 2026. X was called Twitter until 2023.',ph:W=>W*.6,
+  draw(W,H,p){const S={Facebook:[36,31,31,30,33,38,40],YouTube:[23,22,25,26,32,35,34],Instagram:[11,11,13,16,20,20,23],TikTok:[3,6,10,14,17,20,20],X:[15,13,14,12,12,12,10]},l=40,X=i=>l+(W-l-112)*i/6,Y=v=>H-28-(H-42)*v/45,t=ease(p)*6;
+   return [0,10,20,30,40].map(v=>LN(l,Y(v),W-108,Y(v))+T(l-8,Y(v)+4,v+'%','m','end')).join('')+[0,1,2,3,4,5,6].map(i=>T(X(i),H-6,W<480&&i%2?'':2020+i,'m','middle')).join('')+Object.entries(S).map(([k,v])=>{const hi=!['Facebook','YouTube'].includes(k),c=k==='X'?'var(--ink)':k==='Instagram'?'var(--ig)':hi?'var(--tt)':'var(--other)';let d='',ly=v[0];for(let i=0;i<=Math.floor(t);i++)d+=(i?'L':'M')+X(i)+' '+Y(v[i]);const f=Math.floor(t);ly=v[f];if(f<6){ly=lerp(v[f],v[f+1],t-f);d+=`L${X(t)} ${Y(ly)}`}
+    const dy=k==='Instagram'?-5:k==='TikTok'?9:0;return `<path d="${d}" fill="none" stroke="${c}" stroke-width="${hi?3:1.6}" stroke-linejoin="round" ${hi?'':'opacity=".6"'}/>`+(p===1?`<circle cx="${X(6)}" cy="${Y(v[6])}" r="${hi?4.5:3}" fill="${c}"/>`+T(X(6)+10,Y(v[6])+4+dy,`${k} ${v[6]}%`,hi?'b':'m'):'')}).join('')}},
+ plat:{h:()=>'Share of emotional posts on each platform',n:()=>'Means across 20 topics, n = 241,127 posts. Error bars are 95% confidence intervals across topics.',ph:W=>W*.62,
+  draw(W,H,p){return bars(W,H,p,[['Anger','var(--anger)','anger'],['Happiness','var(--happy)','happiness'],['Other emotions','var(--other)','other_emotion']],['x','bluesky','instagram'],(m,k)=>D.prof[k][m],78)}},
+ users:{h:()=>`Each account’s share of ${emo==='anger'?'angry':'happy'} posts on X and on Instagram`,n:()=>'Each dot is one of the 602 accounts. Shares are of emotional posts.',t:1,ph:W=>Math.min(W,560),
+  draw(W,H,p){const s=Math.min(W-74,H-48),x=(W-s-46)/2+46,y=6,V=v=>s*(v+3)/106,a=emo==='anger';
+   return `<path d="M${x} ${y+s}V${y}H${x+s}Z" fill="var(--happy)" opacity=".13"/><path d="M${x} ${y+s}H${x+s}V${y}Z" fill="var(--ink)" opacity=".09"/>`+LN(x,y+s,x+s,y,'var(--card)',2.5)+[0,25,50,75,100].map(v=>T(x+V(v),y+s+18,v+'%','m','middle')+T(x-8,y+s-V(v)+4,v+'%','m','end')).join('')+dots(a?'fig2b':'fig2c',x,y,s,s,p)+T(x+12,y+22,'More on Instagram','b')+T(x+s-12,y+s-12,'More on X','b','end')+T(x+s/2,y+s+38,`${a?'Angry':'Happy'} posts on X`,'m','middle')+`<text class="m" text-anchor="middle" transform="translate(${x-42} ${y+s/2}) rotate(-90)">${a?'Angry':'Happy'} posts on Instagram</text>`}},
+ politics:{h:()=>'The same 602 accounts, political and non-political posts',n:()=>'Bars are all posts; points are political and non-political posts separately. Error bars are 95% bootstrap confidence intervals across accounts.',ph:W=>W*.66,
+  draw(W,H,p){return bars(W,H,p,[['Anger','var(--anger)','anger'],['Happiness','var(--happy)','happiness'],['Other emotions','var(--other)','other_emotion']],['x','instagram'],(m,k)=>D.user[m][k],75,1)}},
+ behaviours:{h:()=>'What the same 602 accounts did on each platform',n:()=>'Percent of an account’s emotional posts. Error bars are 95% bootstrap confidence intervals across accounts. Instagram has no quote-tweets.',ph:W=>W*.62,
+  draw(W,H,p){return bars(W,H,p,[['Self-presentation','var(--self)','self_presentation'],['Quote-tweeting','var(--quote)','quote_tweeting'],['Other reactivity','var(--react)','nonquote_reactivity']],['x','instagram'],(m,k)=>D.user[m][k],60)}},
+ react:{h:()=>'Reactivity and emotion',n:()=>CN,tp:1,ph:W=>W<500?W+20:24+2*(W/3-56+100),draw:(W,H,p)=>panels(W,H,p,'reactivity')},
+ self:{h:()=>'Self-presentation and emotion',n:()=>CN,tp:1,ph:W=>W<500?W+20:24+2*(W/3-56+100),draw:(W,H,p)=>panels(W,H,p,'self_presentation')},
+ gap:{h:()=>'What the gap between X and Instagram is made of',n:()=>'Percentage points, X minus Instagram. Diamonds are estimates with 95% bootstrap confidence intervals.',ph:W=>W<500?430:W*.8,
+  draw(W,H,p){const A=D.dec.anger,B=D.dec.happiness,nar=W<500,l=nar?78:150,X=v=>l+(W-l-10)*(v+16)/31,t=ease(p),K=[['nonquote_reactivity','Other reactivity','var(--react)'],['quote_tweeting','Quote-tweeting','var(--quote)'],['self_presentation','Self-presentation','var(--self)'],['residual','Residual','var(--other)']];
+   let s='',kx=0,ky=12;for(const [,n,c] of K){const w=n.length*7.2+26;if(kx+w>W){kx=0;ky+=18}s+=`<rect x="${kx}" y="${ky-10}" width="12" height="12" rx="2" fill="${c}" ${n==='Residual'?'opacity=".55"':''}/>`+T(kx+17,ky,n,'s');kx+=w}
+   const y0=ky+14,hA=(H-y0)*.36,bh=Math.min(44,hA*.36),yb=y0+hA+(nar?14:26),hB=H-26-yb,R=[['Whole gap','gap'],['All behaviours','total_contribution'],['Self-presentation','self_presentation'],['Quote-tweeting','quote_tweeting'],['Other reactivity','nonquote_reactivity'],['Residual','residual']];
+   for(const v of [-15,-10,-5,0,5,10])s+=LN(X(v),y0,X(v),y0+hA,v?'var(--line)':'var(--muted)',v?1:1.4)+LN(X(v),yb,X(v),H-24,v?'var(--line)':'var(--muted)',v?1:1.4)+T(X(v),H-6,(v>0?'+':v<0?'−':'')+Math.abs(v),'m s','middle');
+   [['Anger',A],['Happiness',B]].forEach(([n,d],i)=>{const y=y0+hA*(i?.75:.27);let c=0;s+=T(0,y+4,n,'b');for(const [k,,cl] of K){const v=d[k][0],a=c*t,b=(c+v)*t;c+=v;const w=Math.abs(X(b)-X(a));s+=`<rect x="${Math.min(X(a),X(b))}" y="${y-bh/2}" width="${w}" height="${bh}" fill="${cl}" stroke="var(--card)" stroke-width="1" ${k==='residual'?'opacity=".55"':''}/>`;if(p===1&&w>28)s+=`<text x="${(X(a)+X(b))/2}" y="${y+4}" text-anchor="middle" class="b s" ${k==='residual'?'':'style="fill:var(--card)"'}>${sg(v)}</text>`}if(p===1)s+=est(X,d.gap,y+bh/2+10,'var(--ink)')});
+   R.forEach(([n,k],i)=>{const y=yb+hB*(i+.5)/6,o=Math.min(8,hB/6*.2);s+=T(0,y+4,nar?n.replace('Self-presentation','Self-pres.').replace('Quote-tweeting','Quoting').replace('Other reactivity','Other react.').replace('All behaviours','Behaviours'):n,'b s');for(const [d,c,z] of [[A,'var(--anger)',-o],[B,'var(--happy)',o]])s+=est(v=>X(v*t),d[k],y+z,c)});
+   return s+T(W,yb-4,'<tspan style="fill:var(--anger)">◆</tspan> Anger  <tspan style="fill:var(--happy)">◆</tspan> Happiness','s','end')}}};
+const CN='Each dot is one account; a few fall outside the frame. Shares are of emotional posts. Δ is X minus Instagram, in points. * p < 0.05 after Holm correction.';
+const est=(X,v,y,c)=>LN(X(v[1]),y,X(v[2]),y,c,2)+LN(X(v[1]),y-4,X(v[1]),y+4,c,2)+LN(X(v[2]),y-4,X(v[2]),y+4,c,2)+`<path d="M${X(v[0])-6} ${y}l6 -6l6 6l-6 6Z" fill="${c}"/>`;
+const dots=(f,x,y,w,h,p,c='')=>`<image href="/emotional_fingerprints/dots/${f}.webp" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none" opacity="${clamp(p*2)}" class="${c}"/>`;
+/* bars as in the paper: X solid, Bluesky dotted, Instagram hatched */
+function bars(W,H,p,G,ks,get,mx,sub){
+  const l=40,y0=30,b=H-(sub?46:28),Y=v=>b-(b-y0)*v/mx,gw=(W-l)/G.length,bw=Math.min(74,gw*(ks.length===3?.27:.34)),t=ease(p);
+  let s='<defs><pattern id="pin" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2.2" height="7" fill="var(--card)" opacity=".75"/></pattern><pattern id="pbl" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.500" cy="3.500" r="1.500" fill="var(--card)" opacity=".9"/></pattern></defs>',kx=l;
+  const fill=(x,y,w,h,c,k)=>`<rect x="${x}" y="${y}" width="${w}" height="${Math.max(0,h)}" fill="${c}" opacity=".82"/>`+(k==='x'?'':`<rect x="${x}" y="${y}" width="${w}" height="${Math.max(0,h)}" fill="url(#${k==='instagram'?'pin':'pbl'})"/>`);
+  for(const k of ks){const n=PL.find(q=>q[0]===k)[1];s+=fill(kx,3,20,13,'var(--other)',k)+T(kx+26,14,n,'s');kx+=n.length*7+42}
+  if(sub)for(const [n,c] of W<480?[['Pol.','--pol'],['Non-pol.','--non']]:[['Political','--pol'],['Non-political','--non']]){s+=`<circle cx="${kx+6}" cy="10" r="5" fill="var(${c})"/>`+T(kx+16,14,n,'s');kx+=n.length*6.8+28}
+  for(let v=0;v<=mx;v+=20)s+=LN(l,Y(v),W,Y(v),v?'var(--line)':'var(--muted)')+T(l-8,Y(v)+4,v+'%','m','end');
+  G.forEach(([n,c,m],i)=>{const cx=l+gw*(i+.5),x0=cx-bw*ks.length/2;s+=T(cx,H-8,W<480&&n.length>12?n.replace('Self-presentation','Self-present.').replace('Other emotions','Other').replace('Quote-tweeting','Quoting').replace('Other reactivity','Other react.'):n,'b','middle');
+   ks.forEach((k,j)=>{const v=get(m,k),x=x0+bw*j+1,w=bw-2,mid=x+w/2;s+=fill(x,Y(v[0]*t),w,b-Y(v[0]*t),c,k);if(p<1)return;
+    if(v[0]>0)s+=LN(mid,Y(v[1]),mid,Y(v[2]),'var(--ink)',1.5)+LN(mid-5,Y(v[1]),mid+5,Y(v[1]),'var(--ink)',1.5)+LN(mid-5,Y(v[2]),mid+5,Y(v[2]),'var(--ink)',1.5);
+    if(sub){const q=['_political','_nonpolitical'].map(z=>D.user[m+z][k][0]);s+=LN(mid,Y(q[0]),mid,Y(q[1]),'var(--muted)',1.2,'stroke-dasharray="3 3"')+q.map((z,e)=>`<circle cx="${mid}" cy="${Y(z)}" r="${W<480?5:7}" fill="var(${e?'--non':'--pol'})" stroke="var(--card)" stroke-width="2"/>`).join('')}
+    s+=v[0]>0?`<text x="${mid}" y="${sub?b+16:Y(v[2])-7}" text-anchor="middle" class="b s">${pc(v[0])}</text>`:T(mid,b-8,'none','m s','middle')})});
+  return s}
+/* scatter panels as in the paper's Figures 3 and 4 */
+const SR=[['all','All posts','var(--ink)',2.6,''],['political','Political','var(--pol)',2,'6 4'],['nonpolitical','Non-political','var(--non)',2,'6 4'],['no_quote_tweets','No quote-tweets','var(--quote)',2.6,'']];
+function panels(W,H,p,bh){
+  const nar=W<500,B=bh==='reactivity'?'reactivity':'self-pres.',fg=bh==='reactivity'?'fig3':'fig4',es=nar?[emo]:['anger','happiness'],gx=42,cw=nar?W:W/3,top=nar?38:24,lh=60,rh=(H-top)/es.length;let s='',kx=0,ky=12;
+  for(const [,n,c,w,d] of SR){const kw=n.length*6.6+42;if(kx+kw>W){kx=0;ky+=17}s+=LN(kx,ky-4,kx+22,ky-4,c,w,d?`stroke-dasharray="${d}"`:'')+T(kx+28,ky,n,'s');kx+=kw}
+  es.forEach((e,row)=>['x','instagram','x_minus_instagram'].forEach((sc,ci)=>{if(nar&&sc!==scope)return;
+   const r=row,c=nar?0:ci,F=D.fit[bh][e][sc],df=ci===2,xl=df?(bh==='reactivity'?[-47,92]:[-81,55]):[-3,103],yl=df?(e==='anger'?[-48,79]:[-90,42]):[-3,103];
+   const sq=Math.min(cw-gx-14,rh-lh-40),x=cw*c+gx+(cw-gx-14-sq)/2,w=sq,y=top+rh*r+lh,h=sq,X=v=>x+w*(v-xl[0])/(xl[1]-xl[0]),Y=v=>y+h-h*(v-yl[0])/(yl[1]-yl[0]),id=`c${row}${ci}`;
+   const E=e==='anger'?'Angry':'Happy',f=fg+'abcdef'[ci+(e==='anger'?0:3)];
+   s+=T(x,y-44,df?`Δ ${E.toLowerCase()} posts`:`${E}, ${ci?'Instagram':'X'}`,'b');
+   SR.filter(q=>F.l[q[0]]).forEach(([k],i)=>{const v=F.l[k];s+=`<text x="${x+(i%2)*w*.5}" y="${y-26+(i>>1)*15}" class="b xs" style="fill:${SR.find(q=>q[0]===k)[2]}">r = ${v[2]<0?'−':'+'}${Math.abs(v[2]).toFixed(2)}${v[3]?'*':''}</text>`});
+   s+=`<clipPath id="${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}"/></clipPath>`+LN(x,y+h,x+w,y+h,'var(--muted)')+LN(x,y,x,y+h,'var(--muted)');
+   for(const v of df?[-50,0,50]:[0,50,100]){if(v>=xl[0]&&v<=xl[1])s+=T(X(v),y+h+15,df?(v<0?'−':'')+Math.abs(v):v+'%','m xs','middle');if(v>=yl[0]&&v<=yl[1])s+=T(x-6,Y(v)+4,df?(v<0?'−':'')+Math.abs(v):v+'%','m xs','end')}
+   s+=dots(f,x,y,w,h,p,ci===0?'dx':'')+`<g clip-path="url(#${id})">`+SR.filter(q=>F.l[q[0]]).map(([k,,cl,wd,ds])=>{const [m,b]=F.l[k],e2=lerp(F.x[0],F.x[1],ease(clamp(p*2-1)));return p<.5?'':LN(X(F.x[0]),Y(b+m*F.x[0]),X(e2),Y(b+m*e2),cl,wd,ds?`stroke-dasharray="${ds}"`:'')}).join('')+'</g>';
+   s+=T(x+w/2,y+h+31,`${df?'Δ ':''}${bh==='reactivity'?'reactivity':'self-presentation'}`,'m xs','middle')}));
+  return s}
+function chart(k,d){const C=CH[k];return{L:'ch',d,k,start(){$('#chh').textContent=C.h();$('#chn').textContent=C.n();$('#emo').hidden=!(C.t||C.tp&&plot.clientWidth<500);$('#scp').hidden=!(C.tp&&plot.clientWidth<500)},ph:C.ph,draw(p){const W=plot.clientWidth,H=plot.clientHeight;if(W<50||H<50)return;plot.innerHTML=`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${C.draw(W,H,p)}</svg>`}}}
+
+const still=L=>({L,d:1,start(){},draw(){}});CH.topics.ph=W=>W*.86;
+const SCN=[chart('news',1800),still('cmp'),still('pipe'),chart('plat',1000),prints('topic'),chart('topics',1300),chart('users',900),chart('politics',1000),chart('behaviours',1000),chart('react',1600),chart('self',1600),chart('gap',1200)];
+
+/* ---------- text alternative ---------- */
+const sh=(k,v)=>`${k}: anger ${pc(v[0])}, happiness ${pc(v[1])}, other ${pc(v[2])}`;
+function alt(i){const U=D.user,g=D.dec[emo],e=emo;return[
+ 'Share of US adults who regularly get news on each platform, 2020 to 2026. Instagram rose from 11% to 23% and TikTok from 3% to 20%. X fell from 15% to 10%. Facebook went from 36% to 40% and YouTube from 23% to 34%.',
+ 'A table comparing the default feed, quote-posts, main format and accounts on X, Bluesky and Instagram.',
+ 'A judge model labels a sample, a classifier labels every post, and a correction combines them.',
+ PL.map(([k,n])=>sh(n,prof(D.prof,k,['anger','happiness','other_emotion']).map(a=>a[0]))).join('. '),
+ topic+'. '+PL.map(([k,n])=>sh(n,topic==='All 20 topics'?prof(D.prof,k,['anger','happiness','other_emotion']).map(a=>a[0]):D.topics[topic][k])).join('. '),
+ `Share of ${e} for 20 topics on three platforms. The values are in the table at the end of the page.`,
+ `${D.sign.anger[0]} of 602 accounts were angrier on X and ${D.sign.happiness[0]} were happier on Instagram.`,
+ [['All posts',e],['Political',e+'_political'],['Non-political',e+'_nonpolitical']].map(([n,m])=>`${n}: ${e} ${f1(U[m].x[0])}% on X, ${f1(U[m].instagram[0])}% on Instagram`).join('. '),
+ [['Self-presentation','self_presentation'],['Quote-tweeting','quote_tweeting'],['Other reactivity','nonquote_reactivity']].map(([n,m])=>`${n}: ${f1(U[m].x[0])}% on X, ${f1(U[m].instagram[0])}% on Instagram`).join('. '),
+ ...['reactivity','self_presentation'].map(b=>`Correlation of ${b.replace('_','-')} with anger: `+Object.entries(D.fit[b].anger).map(([s,v])=>`${s.replaceAll('_',' ')} ${v.l.all[2].toFixed(2)}`).join(', ')+'; with happiness: '+Object.entries(D.fit[b].happiness).map(([s,v])=>`${s.replaceAll('_',' ')} ${v.l.all[2].toFixed(2)}`).join(', ')),
+ `${e} gap ${sg(g.gap[0])} points: self-presentation ${sg(g.self_presentation[0])}, quote-tweeting ${sg(g.quote_tweeting[0])}, other reactivity ${sg(g.nonquote_reactivity[0])}, the rest ${sg(g.residual[0])}.`][i]}
+
+/* ---------- steps ---------- */
+const STEPS=$$('.step'),NS=STEPS.length,LAY={cmp:$('#Lcmp'),pipe:$('#Lpipe'),pr:$('#Lpr'),ch:$('#Lch')};
+let cur=-1,shown=0,raf=0,lock=0,P=1;
+$('#dots').innerHTML=STEPS.map((s,i)=>`<button type="button" data-i="${i}" aria-label="Step ${i+1}: ${$('h2',s).textContent}"></button>`).join('');
+const DOTS=$$('#dots button');
+/* on wide screens the frame is only as tall as the figure needs */
+function fit(){const st=$('.stage'),S=SCN[shown];if(!WIDE.matches){st.style.height=st.style.marginTop='';return}
+ const L=LAY[S.L],W=L.clientWidth-32,grow=S.L==='pr'?$('#prints'):S.L==='ch'?plot:null,kids=[...L.children];
+ const need=32+10*(kids.length-1)+kids.reduce((a,e)=>a+(e===grow?S.ph(W):e.offsetHeight),0)+$('#ctl').offsetHeight+(S.L==='pipe'?24:4),H=Math.min(need,innerHeight-32);st.style.height=H+'px';st.style.marginTop=(shown?(innerHeight-32-H)/2:0)+'px'}
+function run(anim){const S=SCN[shown];cancelAnimationFrame(raf);raf=0;S.start();fit();$('#alt').textContent=alt(shown);
+ if(anim&&!RM.matches){const t0=performance.now(),f=t=>{P=clamp((t-t0)/S.d);S.draw(P);raf=P<1?requestAnimationFrame(f):0};S.draw(P=0);raf=requestAnimationFrame(f)}else S.draw(P=1)}
+function go(i,anim){cur=shown=clamp(i,0,NS-1);for(const k in LAY)LAY[k].classList.toggle('on',k===SCN[shown].L);
+ STEPS.forEach((s,k)=>s.classList.toggle('act',k===shown));DOTS.forEach((b,k)=>k===shown?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));
+ $('#pos').textContent=`${shown+1} / ${NS}`;$('#prev').disabled=!shown;$('#next').disabled=shown===NS-1;$('#rep').disabled=SCN[shown].d===1;run(anim)}
+function jump(i){i=clamp(i,0,NS-1);lock=performance.now()+1500;go(i,true);const r=$('.card',STEPS[i]).getBoundingClientRect();scrollTo({top:Math.max(0,scrollY+r.top-(WIDE.matches?innerHeight/2-r.height/2:innerHeight*.69)),behavior:RM.matches?'auto':'smooth'})}
+$('#dots').onclick=e=>{const b=e.target.closest('button');if(b)jump(+b.dataset.i)};
+$('#prev').onclick=()=>jump(shown-1);$('#next').onclick=()=>jump(cur<0?0:shown+1);
+$('#rep').onclick=()=>{if(SCN[shown].L==='pr')for(const k in now)now={...now,[k]:[33.3,33.3,33.4]};run(true)};
+$('#ctl').onkeydown=e=>{if(e.key==='ArrowRight')jump(shown+1);if(e.key==='ArrowLeft')jump(shown-1)};
+addEventListener('scrollend',()=>{lock=0});
+let io;function setIO(){io?.disconnect();io=new IntersectionObserver(es=>{if(performance.now()<lock)return;for(const en of es)if(en.isIntersecting&&+en.target.dataset.i!==cur)go(+en.target.dataset.i,true)},{rootMargin:WIDE.matches?'-50% 0px -49% 0px':'-80% 0px -19% 0px'});STEPS.forEach(s=>io.observe(s))}
+WIDE.addEventListener('change',setIO);
+
+/* ---------- controls ---------- */
+$('#emo').onclick=e=>{const b=e.target.closest('button');if(!b)return;emo=b.dataset.e;$$('#emo button').forEach(x=>x.setAttribute('aria-pressed',x===b));run(true)};
+$('#scp').onclick=e=>{const b=e.target.closest('button');if(!b)return;scope=b.dataset.s;$$('#scp button').forEach(x=>x.setAttribute('aria-pressed',x===b));run(true)};
+$('#topic').innerHTML=['All 20 topics',...Object.keys(D.topics)].map(t=>`<option${t===topic?' selected':''}>${t}</option>`).join('');
+$('#topic').onchange=e=>{topic=e.target.value;run(true)};
+plot.onclick=e=>{const g=e.target.closest('[data-t]');if(g){topic=$('#topic').value=g.dataset.t;jump(4)}};
+$('#theme').onclick=()=>{const r=document.documentElement,t=r.dataset.theme==='dark'?'light':'dark';r.dataset.theme=t;try{localStorage.setItem('theme',t)}catch(e){}};
+$('#copy').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText($('#bib').textContent);b.textContent='Copied'}catch(x){const r=document.createRange();r.selectNodeContents($('#bib'));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected, press Copy'}setTimeout(()=>b.textContent='Copy BibTeX',2200)};
+
+/* ---------- tables ---------- */
+const ci=v=>`<td>${f1(v[0])} [${f1(v[1])}, ${f1(v[2])}]</td>`,tb=(h,hd,rows)=>`<h3>${h}</h3><div class="scroll"><table><thead><tr>${hd.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+$('#tables').innerHTML=
+ tb('Share of emotional posts by topic, anger / happiness (%)',['','X','Bluesky','Instagram'],[...Object.entries(D.topics).map(([n,v])=>`<tr><td>${n}</td>${PL.map(([k])=>`<td>${f1(v[k][0])} / ${f1(v[k][1])}</td>`).join('')}</tr>`),`<tr><td>Average</td>${PL.map(([k])=>`<td>${f1(D.prof[k].anger[0])} / ${f1(D.prof[k].happiness[0])}</td>`).join('')}</tr>`])+
+ tb('The same 602 accounts (% of emotional posts, 95% CI)',['','X','Instagram','X minus Instagram'],[['Anger','anger'],['Anger, political','anger_political'],['Anger, non-political','anger_nonpolitical'],['Happiness','happiness'],['Happiness, political','happiness_political'],['Happiness, non-political','happiness_nonpolitical'],['Self-presentation','self_presentation'],['Quote-tweeting','quote_tweeting'],['Other reactivity','nonquote_reactivity']].map(([n,m])=>`<tr><td>${n}</td>${['x','instagram','x_minus_instagram'].map(k=>ci(D.user[m][k])).join('')}</tr>`))+
+ tb('Contributions to the gap, X minus Instagram (points, 95% CI)',['','Anger','Happiness'],[['Self-presentation','self_presentation'],['Quote-tweeting','quote_tweeting'],['Other reactivity','nonquote_reactivity'],['The rest','residual'],['Whole gap','gap'],['Accounted for (%)','percent_explained']].map(([n,m])=>`<tr><td>${n}</td>${ci(D.dec.anger[m])}${ci(D.dec.happiness[m])}</tr>`));
+
+let rq;new ResizeObserver(()=>{cancelAnimationFrame(rq);rq=requestAnimationFrame(()=>{fit();if(!raf)SCN[shown].draw(P)})}).observe($('#view'));
+go(0);cur=-1;setIO();
+}
+</script>
+</body>
+</html>

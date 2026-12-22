@@ -101,6 +101,7 @@ export const RESEARCH: Project[] = [
     tags: ["Social Media", "Emotion", "NLP"],
     links: [
       { label: "Paper", href: "https://doi.org/10.31234/fku7m" },
+      { label: "Summary page", href: "/emotional_fingerprints" },
       { label: "Code and classifiers", href: "https://github.com/Miandari/social-media-emotional-fingerprints" },
       { label: "Blog post", href: "https://mostafamiandari.substack.com/p/are-we-doomed-to-rage" },
     ],

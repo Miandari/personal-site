@@ -29,6 +29,7 @@ const entries: Update[] = [
       "On average, the same accounts were angrier on X and happier on Instagram.",
     links: [
       { label: "Paper", href: "https://doi.org/10.31234/fku7m" },
+      { label: "Summary page", href: "/emotional_fingerprints" },
       { label: "Code", href: "https://github.com/Miandari/social-media-emotional-fingerprints" },
     ],
   },

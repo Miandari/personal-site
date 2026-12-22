@@ -11,6 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     { url: "https://miandari.dev/updates", lastModified: UPDATES[0].date },
     { url: "https://miandari.dev/claim_tailoring" },
+    { url: "https://miandari.dev/emotional_fingerprints" },
     { url: "https://miandari.dev/utsc-ai-coding-workshop" },
   ];
 }

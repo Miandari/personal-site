@@ -16,14 +16,20 @@ const nextConfig: NextConfig = {
         destination: "/claim_tailoring",
         permanent: false,
       },
+      {
+        source: "/emotional-fingerprints",
+        destination: "/emotional_fingerprints",
+        permanent: false,
+      },
     ];
   },
   async rewrites() {
-    // The paper page is a static page in public/claim_tailoring/ (its own
-    // HTML, CSS and scripts); public/claim_tailoring_2/ is an alternative
+    // The paper pages are static pages in public/claim_tailoring/ and
+    // public/emotional_fingerprints/ (their own HTML, CSS and scripts); public/claim_tailoring_2/ is an alternative
     // version, kept for feedback.
     return [
       { source: "/claim_tailoring", destination: "/claim_tailoring/index.html" },
+      { source: "/emotional_fingerprints", destination: "/emotional_fingerprints/index.html" },
       { source: "/claim_tailoring_2", destination: "/claim_tailoring_2/index.html" },
     ];
   },
