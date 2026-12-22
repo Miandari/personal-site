@@ -91,7 +91,7 @@ export const RESEARCH: Project[] = [
   },
   {
     id: "emotional-fingerprints",
-    title: "Emotional Fingerprints of Social Media Platforms",
+    title: "Same voices, different emotional fingerprints: The prominence of political anger varies with platform affordances",
     medium: "social",
     status: "Preprint, 2026",
     authors:
