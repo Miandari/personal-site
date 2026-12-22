@@ -32,7 +32,7 @@ export const NAV_ITEMS = [
 
 export const HERO_CONTENT = {
   paragraphs: [
-    "I study how the medium shapes interaction. People post on social media, ask LLMs questions, and work in groups with rules. Each of these settings changes what they say, what they learn, and whether they cooperate, even when the people are the same. I want to know which parts of a medium make the difference, and use that to design better ones.",
+    "I study how the medium shapes interaction. People post on social media, ask LLMs questions, and work in groups with rules. Each of these settings can change what they say, what they learn, and whether they cooperate, even when the people are the same. I want to know which parts of a medium make the difference, and use that to design better ones.",
     "I'm part researcher, part engineer, so I also build things: an LLM interviewer for qualitative research, a searchable knowledge base, and a social app for accountability. In industry, I analyzed behavior across 40M users at Cafe Bazaar.",
   ],
 };
