@@ -61,10 +61,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F6F6F7" },
-    { media: "(prefers-color-scheme: dark)", color: "#0D0D10" },
-  ],
+  themeColor: "#F6F6F7",
 };
 
 export default function RootLayout({
@@ -77,8 +74,8 @@ export default function RootLayout({
       <body className={`${sans.variable} ${mono.variable} ${serif.variable} font-sans antialiased`}>
         <ThemeProvider
           attribute="class"
-          defaultTheme="system"
-          enableSystem
+          defaultTheme="light"
+          enableSystem={false}
           disableTransitionOnChange
         >
           <div className="min-h-screen bg-background text-foreground">

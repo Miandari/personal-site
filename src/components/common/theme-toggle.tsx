@@ -2,7 +2,7 @@
 
 import { useTheme } from "next-themes";
 
-// Follows the visitor's system theme until they click it.
+// The site is light until the visitor clicks this; the choice is remembered.
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
 
