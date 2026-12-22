@@ -2,12 +2,13 @@ export const WORKSHOP = {
   slug: "utsc-ai-coding-workshop",
   title: "UTSC AI Coding Agent Workshop",
   tagline: "How to responsibly accelerate your research using coding agents.",
+  pastNote:
+    "This workshop took place on November 13, 2026. The materials are still available below.",
   contactEmail: "mostafa.miandari@mail.utoronto.ca",
   details: [
     { label: "When", value: "Friday, November 13, 1:00–3:00 PM" },
     { label: "Where", value: "UTSC, SW316" },
     { label: "Format", value: "2 hours, hands-on" },
-    { label: "Bring", value: "Your laptop" },
     { label: "Hosts", value: "Adam Frost and Mostafa Miandari Hossein" },
   ],
   topics: [
@@ -21,8 +22,8 @@ export const WORKSHOP = {
 
 export const SETUP = {
   slug: "setup",
-  title: "Get ready for the workshop",
-  intro: "Set these up before the workshop so we can start building right away.",
+  title: "Laptop setup",
+  intro: "What to install to follow the workshop materials.",
   software: [
     {
       name: "VS Code",

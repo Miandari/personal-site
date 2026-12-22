@@ -34,6 +34,8 @@ code,pre{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospac
 /* header */
 .top{position:relative;padding-top:clamp(56px,9vh,96px);padding-bottom:clamp(28px,5vh,48px)}
 .tbar{position:absolute;top:12px;right:max(16px,4vw)}
+.home{position:absolute;top:12px;left:max(16px,4vw);display:inline-flex;align-items:center;min-height:44px;font-size:15px;color:var(--muted);text-decoration:none}
+.home:hover{color:var(--acct)}
 h1{font-size:clamp(30px,4.3vw,50px);line-height:1.05;letter-spacing:-.022em;font-weight:600;margin:0 0 22px;max-width:18em}
 .au{margin:0 0 6px;font-size:17px;line-height:1.5;max-width:60em}
 .au sup,.af sup{font-size:.68em;line-height:0}
@@ -290,6 +292,7 @@ th{font-weight:500;color:var(--muted)}
 </head>
 <body>
 <header class="top wrap">
+  <a class="home" href="/">miandari.dev</a>
   <div class="tbar"><button class="ib" id="theme" aria-label="Switch to dark theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button></div>
   <h1>Large language models tailor political information to users' stated and inferred beliefs</h1>
   <p class="au">Mostafa Miandari Hossein<sup>*1</sup>, Victória Oldemburgo de Mello<sup>*1,2</sup>, Jay J. Van Bavel<sup>2</sup>, Michael Inzlicht<sup>1</sup>, Cendri A. Hutcherson<sup>1</sup></p>

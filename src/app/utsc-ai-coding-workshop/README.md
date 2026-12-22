@@ -3,11 +3,15 @@
 Pages, all under `miandari.dev/utsc-ai-coding-workshop` (alias: `workshop.miandari.dev`,
 see `next.config.ts`):
 
-- `/`: signup.
-- `/survey`: a short survey, linked from the signup confirmation.
+- `/`: what the workshop was, with links to the materials.
+- `/survey`: a short survey. Only the signup confirmation links to it.
 - `/setup`: what to install, coding agent plans, and the workshop files.
 - `/part-2`: the data and prompts for part two ("Talking to agents"). The data zip is
   `public/documents/tuning-workshop.zip`.
+
+The workshop took place on November 13, 2026, so `/` no longer shows the signup form. The
+form is kept for reuse: render `<SignupForm />` from `signup-form.tsx` in `page.tsx`, and
+export `maxDuration = 60` there, since signing up can retry a slow script.
 
 Everything for the workshop lives in this folder. The page copy, survey questions and
 setup links are in `content.ts`; part two's prompts are in `part-2/content.ts`.

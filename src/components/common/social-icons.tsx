@@ -1,4 +1,5 @@
 import { Github, Linkedin, GraduationCap } from "lucide-react";
+import { HuggingFaceIcon, SubstackIcon } from "@/components/common/brand-icons";
 import { SOCIAL_LINKS } from "@/lib/constants";
 
 interface SocialIconsProps {
@@ -14,10 +15,16 @@ export function SocialIcons({ className }: SocialIconsProps) {
       icon: GraduationCap,
       label: "Google Scholar",
     },
+    { href: SOCIAL_LINKS.substack, icon: SubstackIcon, label: "Substack" },
+    {
+      href: SOCIAL_LINKS.huggingFace,
+      icon: HuggingFaceIcon,
+      label: "Hugging Face",
+    },
   ];
 
   return (
-    <div className={`flex justify-center gap-4 ${className || ""}`}>
+    <div className={`flex flex-wrap justify-center gap-4 ${className || ""}`}>
       {icons.map(({ href, icon: Icon, label }) => (
         <a
           key={label}

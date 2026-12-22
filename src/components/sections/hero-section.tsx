@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { SocialIcons } from "@/components/common/social-icons";
@@ -26,7 +27,7 @@ export function HeroSection() {
         <div className="absolute bottom-1/4 right-1/4 w-64 h-64 bg-primary/3 rounded-full blur-2xl animate-float" style={{ animationDelay: '-3s' }} />
       </div>
 
-      <div className="max-w-5xl mx-auto px-6 py-20 pt-32 relative z-10">
+      <div className="max-w-5xl mx-auto px-6 pt-32 pb-28 relative z-10">
         {/* Headshot with glowing ring */}
         <div
           className="flex justify-center mb-10 animate-fade-in-up"
@@ -60,23 +61,26 @@ export function HeroSection() {
           <span className="gradient-text">{SITE_CONFIG.name}</span>
         </h1>
 
-        {/* Tagline with separator dots */}
+        {/* Tagline, with separator dots when it fits on one line */}
         <p
           className="text-center mb-12 animate-fade-in-up"
           style={{ animationDelay: '0.3s', animationFillMode: 'backwards' }}
         >
-          <span className="inline-flex items-center gap-3 text-xl md:text-2xl text-primary font-medium tracking-wide">
-            <span>PhD Candidate</span>
-            <span className="w-1.5 h-1.5 rounded-full bg-primary/60" />
-            <span>Computational Social Science</span>
-            <span className="w-1.5 h-1.5 rounded-full bg-primary/60" />
-            <span>NLP & ML</span>
+          <span className="inline-flex flex-col md:flex-row items-center gap-1 md:gap-3 text-xl lg:text-2xl text-primary font-medium tracking-wide">
+            {SITE_CONFIG.tagline.split(" · ").map((part, index) => (
+              <Fragment key={part}>
+                {index > 0 && (
+                  <span className="hidden md:block w-1.5 h-1.5 rounded-full bg-primary/60" />
+                )}
+                <span>{part}</span>
+              </Fragment>
+            ))}
           </span>
         </p>
 
         {/* Bio paragraphs */}
         <div
-          className="space-y-6 mb-14 text-center max-w-4xl mx-auto animate-fade-in-up"
+          className="space-y-6 mb-14 max-w-3xl mx-auto animate-fade-in-up"
           style={{ animationDelay: '0.4s', animationFillMode: 'backwards' }}
         >
           {HERO_CONTENT.paragraphs.map((paragraph, index) => (

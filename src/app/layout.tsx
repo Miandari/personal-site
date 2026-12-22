@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { ThemeProvider } from "@/components/providers/theme-provider";
+import { SITE_CONFIG } from "@/lib/constants";
 import "./globals.css";
 
 const inter = Inter({
@@ -11,11 +12,10 @@ const inter = Inter({
 export const metadata: Metadata = {
   metadataBase: new URL("https://miandari.dev"),
   title: {
-    default: "Mostafa Miandari Hossein | PhD Candidate in Computational Social Science",
+    default: SITE_CONFIG.title,
     template: "%s | Mostafa Miandari Hossein",
   },
-  description:
-    "PhD Candidate at University of Toronto specializing in Computational Social Science, NLP, and Machine Learning. Building tools at the intersection of AI and social research.",
+  description: SITE_CONFIG.description,
   keywords: [
     "Mostafa Miandari",
     "Computational Social Science",
@@ -33,16 +33,13 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: "https://miandari.dev",
     siteName: "Mostafa Miandari Hossein",
-    title: "Mostafa Miandari Hossein | PhD Candidate",
-    description:
-      "Computational Social Science researcher specializing in NLP & ML",
-    images: [{ url: "/og-image.jpg", width: 1200, height: 630 }],
+    title: SITE_CONFIG.title,
+    description: SITE_CONFIG.description,
   },
   twitter: {
     card: "summary_large_image",
-    title: "Mostafa Miandari Hossein | PhD Candidate",
-    description:
-      "Computational Social Science researcher specializing in NLP & ML",
+    title: SITE_CONFIG.title,
+    description: SITE_CONFIG.description,
   },
   robots: {
     index: true,
@@ -63,7 +60,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
       <body className={`${inter.variable} font-sans antialiased`}>
         <ThemeProvider
           attribute="class"

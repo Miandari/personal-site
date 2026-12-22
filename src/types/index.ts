@@ -1,15 +1,24 @@
+export interface LabelledLink {
+  label: string;
+  href: string;
+}
+
 export interface Project {
-  id: number;
   title: string;
-  description: string[];
+  status?: string;
+  authors?: string;
+  description: string;
   tags: string[];
-  type: "research" | "project" | "product";
-  links?: {
-    github?: string;
-    github2?: string;
-    live?: string;
-    paper?: string;
-  };
+  // Each label on a card should be different.
+  links?: LabelledLink[];
+}
+
+export interface Update {
+  // YYYY-MM-DD
+  date: string;
+  title: string;
+  description: string;
+  links?: LabelledLink[];
 }
 
 export interface NavItem {

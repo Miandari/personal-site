@@ -1,11 +1,7 @@
 import type { Metadata } from "next";
 import { SETUP, WORKSHOP } from "./content";
 import { LinkCard } from "./link-card";
-import { SignupForm } from "./signup-form";
 import { PART_TWO } from "./part-2/content";
-
-// Signing up can retry a slow Google Apps Script a few times (see sheet.ts).
-export const maxDuration = 60;
 
 const description = `${WORKSHOP.tagline} A two-hour, hands-on workshop on ${WORKSHOP.details[0].value}.`;
 
@@ -54,10 +50,12 @@ export default function WorkshopPage() {
             className="grid max-w-xl gap-4 animate-fade-in-up"
             style={{ animationDelay: "0.3s", animationFillMode: "backwards" }}
           >
-            <SignupForm />
+            <p className="rounded-xl border border-primary/40 bg-primary/5 px-5 py-4">
+              {WORKSHOP.pastNote}
+            </p>
             <LinkCard
               href={`/${WORKSHOP.slug}/${SETUP.slug}`}
-              title="Get your laptop ready"
+              title="Laptop setup"
               description="What to install, which coding agent plan to get, and the workshop files."
             />
             <LinkCard
@@ -73,7 +71,7 @@ export default function WorkshopPage() {
           style={{ animationDelay: "0.4s", animationFillMode: "backwards" }}
         >
           <h2 className="mb-6 font-mono text-xs uppercase tracking-widest text-muted-foreground">
-            What we’ll cover
+            What we covered
           </h2>
           <ul className="space-y-5 border-l border-primary/30 pl-7">
             {WORKSHOP.topics.map((topic) => (

@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, FolderOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { SETUP, SURVEY, WORKSHOP } from "../content";
-import { LinkCard } from "../link-card";
+import { SETUP, WORKSHOP } from "../content";
 import { Step } from "../step";
 
 export const metadata: Metadata = {
@@ -121,7 +120,7 @@ export default function SetupPage() {
             <Step
               number={3}
               title="Get the workshop files"
-              intro="Everything we’ll work with on the day is in one shared folder."
+              intro="Everything we worked with is in one shared folder."
             >
               <Button asChild size="lg" className="glow-green h-12 px-6 text-base">
                 <a href={SETUP.filesUrl} {...external}>
@@ -131,13 +130,6 @@ export default function SetupPage() {
                 </a>
               </Button>
             </Step>
-
-            <LinkCard
-              href={`/${WORKSHOP.slug}/${SURVEY.slug}`}
-              title={SURVEY.linkTitle}
-              description={SURVEY.linkDescription}
-              className="max-w-xl"
-            />
           </div>
         </div>
       </section>
