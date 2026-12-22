@@ -204,13 +204,15 @@ export function Contact() {
         <a className="btn f" href={`mailto:${SITE_CONFIG.email}`}>
           Send Email
         </a>
-        <p className="em">{SITE_CONFIG.email}</p>
-        <div className="ft">
-          <span>
-            © {new Date().getFullYear()} {SITE_CONFIG.name}
-          </span>
+        <p className="em">
+          <a href={`mailto:${SITE_CONFIG.email}`}>{SITE_CONFIG.email}</a>
+        </p>
+        <div className="soc">
           <SocialLinks />
         </div>
+        <p className="ft">
+          © {new Date().getFullYear()} {SITE_CONFIG.name}
+        </p>
       </div>
     </footer>
   );

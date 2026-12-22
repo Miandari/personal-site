@@ -27,13 +27,13 @@ button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:4px}
 code,pre{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,32px)}
 .scroll{overflow-x:auto}
 
 /* header */
 .top{position:relative;padding-top:clamp(92px,13vh,132px);padding-bottom:clamp(28px,5vh,48px)}
-.tbar{position:absolute;top:12px;right:max(16px,4vw)}
-.home{position:absolute;top:12px;left:max(16px,4vw);display:inline-flex;align-items:center;gap:12px;min-height:44px;font:600 19px/1 Newsreader,Georgia,serif;letter-spacing:-.01em;color:var(--ink);text-decoration:none}
+.tbar{position:absolute;top:12px;right:clamp(16px,4vw,32px)}
+.home{position:absolute;top:12px;left:clamp(16px,4vw,32px);display:inline-flex;align-items:center;gap:12px;min-height:44px;font:600 19px/1 Newsreader,Georgia,serif;letter-spacing:-.01em;color:var(--ink);text-decoration:none}
 .home img{width:40px;height:40px;border-radius:50%;display:block}
 h1,h2,h3{font-family:Newsreader,"Iowan Old Style",Georgia,serif}
 h1{text-wrap:balance;font-size:clamp(32px,4.5vw,54px);line-height:1.04;letter-spacing:-.022em;font-weight:600;margin:0 0 22px;max-width:18em}
@@ -55,7 +55,7 @@ h1{text-wrap:balance;font-size:clamp(32px,4.5vw,54px);line-height:1.04;letter-sp
 /* story. Phones and tablets: the figure sticks at the top and the step cards rise into the
    strip below it, then slide under it, so the card in view is the active one (the first card
    starts right under the figure). From 1100px: text column on the left, first card at the top. */
-.story{position:relative;max-width:1240px;margin:0 auto;padding:0 max(16px,4vw);display:grid;grid-template-columns:minmax(0,1fr)}
+.story{position:relative;max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,32px);display:grid;grid-template-columns:minmax(0,1fr)}
 .stw{grid-area:1/1;position:sticky;top:0;height:min(68svh,820px);align-self:start;z-index:2;padding:8px 0 10px;background:var(--bg)}
 .steps{grid-area:1/1;z-index:1;pointer-events:none;padding:calc(min(68svh,820px) + 4px) 0 40svh}
 .step{min-height:34svh;display:flex;align-items:flex-start;justify-content:center;padding-top:6px}
@@ -311,7 +311,7 @@ const CH={
   draw(W,H,p){const j=emo==='anger'?0:1,l=W<480?128:160,X=v=>l+(W-l-18)*v/90,R=Object.entries(D.topics).sort((a,b)=>b[1].instagram[j]-a[1].instagram[j]),y0=26,h=(H-y0-24)/R.length,t=ease(p);
    return key(l-6>90&&W<480?0:l,12,['x','bluesky','instagram'],col())+axis(X,y0,H-24,[0,30,60,90])+R.map(([n,v],i)=>{const y=y0+h*(i+.5),g=v.instagram[j],a=PL.map(([k])=>lerp(g,v[k][j],t));return `<g data-t="${n}" style="cursor:pointer"><rect x="0" y="${y-h/2}" width="${W}" height="${h}" fill="transparent"/>${T(0,y+4,n).replace('<text',`<text style="font-size:${Math.min(13,h*.92).toFixed(1)}px"`)}${LN(X(Math.min(...a)),y,X(Math.max(...a)),y,'var(--line)',3)}${['bluesky','x','instagram'].map(k=>mark(k,X(a[PL.findIndex(q=>q[0]===k)]),y,col(),Math.min(6,h*.32))).join('')}</g>`}).join('')}},
 
- news:{h:()=>'US adults who regularly get news on each platform',n:()=>'Pew Research Center, surveys of US adults, 2020 to 2026. X was called Twitter until 2023.',ph:W=>W*.6,
+ news:{h:()=>'US adults who regularly get news on each platform',n:()=>'Pew Research Center, surveys of US adults, 2020 to 2026. X was called Twitter until 2023.',ph:W=>W<500?W*.6:W*.53,
   draw(W,H,p){const S={Facebook:[36,31,31,30,33,38,40],YouTube:[23,22,25,26,32,35,34],Instagram:[11,11,13,16,20,20,23],TikTok:[3,6,10,14,17,20,20],X:[15,13,14,12,12,12,10]},l=40,X=i=>l+(W-l-112)*i/6,Y=v=>H-28-(H-42)*v/45,t=ease(p)*6;
    return [0,10,20,30,40].map(v=>LN(l,Y(v),W-108,Y(v))+T(l-8,Y(v)+4,v+'%','m','end')).join('')+[0,1,2,3,4,5,6].map(i=>T(X(i),H-6,W<480&&i%2?'':2020+i,'m','middle')).join('')+Object.entries(S).map(([k,v])=>{const hi=!['Facebook','YouTube'].includes(k),c=k==='X'?'var(--ink)':k==='Instagram'?'var(--ig)':hi?'var(--tt)':'var(--other)';let d='',ly=v[0];for(let i=0;i<=Math.floor(t);i++)d+=(i?'L':'M')+X(i)+' '+Y(v[i]);const f=Math.floor(t);ly=v[f];if(f<6){ly=lerp(v[f],v[f+1],t-f);d+=`L${X(t)} ${Y(ly)}`}
     const dy=k==='Instagram'?-5:k==='TikTok'?9:0;return `<path d="${d}" fill="none" stroke="${c}" stroke-width="${hi?3:1.6}" stroke-linejoin="round" ${hi?'':'opacity=".6"'}/>`+(p===1?`<circle cx="${X(6)}" cy="${Y(v[6])}" r="${hi?4.5:3}" fill="${c}"/>`+T(X(6)+10,Y(v[6])+4+dy,`${k} ${v[6]}%`,hi?'b':'m'):'')}).join('')}},

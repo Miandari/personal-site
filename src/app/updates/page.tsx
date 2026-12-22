@@ -28,7 +28,7 @@ export default function UpdatesPage() {
   return (
     <>
       <TopBar />
-      <main className="mx-auto max-w-6xl px-6 pt-10 pb-24">
+      <main className="mx-auto max-w-[1224px] px-6 pt-10 pb-24">
         <h1 className="mb-10 text-4xl font-semibold md:text-[3.25rem]">Updates</h1>
         <UpdatesList updates={UPDATES} heading="h2" />
       </main>

@@ -8,7 +8,7 @@ export default function WorkshopLayout({ children }: { children: React.ReactNode
       {children}
 
       <footer className="border-t border-border">
-        <p className="mx-auto max-w-6xl px-6 py-8 text-sm text-muted-foreground">
+        <p className="mx-auto max-w-[1224px] px-6 py-8 text-sm text-muted-foreground">
           Questions?{" "}
           <a
             href={`mailto:${WORKSHOP.contactEmail}`}

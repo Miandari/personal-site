@@ -169,9 +169,12 @@
     }
     nav {
       justify-content: space-between;
-      margin-left: -8px;
+      margin-left: -24px;
+      padding-inline: 16px;
       overflow-x: auto;
       scrollbar-width: none;
+      /* Fade items out at the edges, so a cut-off word reads as "scroll for more". */
+      mask-image: linear-gradient(to right,transparent,#000 16px,#000 calc(100% - 28px),transparent);
     }
     nav a {
       padding: 12px 8px;
@@ -209,6 +212,7 @@
   .role {
     font-weight: 500;
     margin-top: 26px;
+    text-wrap: balance;
   }
   .hero .p1 {
     margin-top: 12px;
@@ -417,6 +421,9 @@
     }
   }
   @media(max-width:520px) {
+    .role {
+      font-size: 15px;
+    }
     .id {
       gap: 16px;
     }
@@ -443,6 +450,18 @@
     }
     #fig .q {
       font-size: 14px;
+    }
+  }
+  @media(max-width:359px) {
+    .id {
+      gap: 12px;
+    }
+    .id img {
+      width: 64px;
+      height: 64px;
+    }
+    h1 {
+      font-size: 24px;
     }
   }
   .band {
@@ -643,6 +662,11 @@
   @media(max-width:860px) {
     .row,.two {
       grid-template-columns: minmax(0,1fr);
+    }
+    .row figure {
+      width: 100%;
+      max-width: 600px;
+      margin-inline: auto;
     }
     .work {
       padding-block: 56px;
@@ -939,15 +963,24 @@
     color: var(--muted-foreground);
     font-size: 16px;
   }
-  .ft {
+  footer .em a {
+    display: inline-block;
+    padding-block: 4px;
+    text-decoration-color: var(--border);
+  }
+  footer .em a:hover {
+    color: var(--foreground);
+    text-decoration-color: currentColor;
+  }
+  footer .soc {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 14px;
+    justify-content: center;
+    margin-top: 36px;
+  }
+  .ft {
     border-top: 1px solid var(--border);
-    margin-top: 64px;
-    padding-top: 20px;
+    margin-top: 56px;
+    padding-top: 24px;
     font-size: 15px;
     color: var(--muted-foreground);
   }
@@ -959,9 +992,6 @@
     .duo i,.duo img {
       width: 84px;
       height: 84px;
-    }
-    .ft {
-      justify-content: center;
     }
   }
   @media (max-width:560px) {

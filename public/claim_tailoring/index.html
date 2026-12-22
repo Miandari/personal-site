@@ -28,13 +28,13 @@ button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:4px}
 code,pre{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,32px)}
 .scroll{overflow-x:auto}
 
 /* header */
 .top{position:relative;padding-top:clamp(92px,13vh,132px);padding-bottom:clamp(28px,5vh,48px)}
-.tbar{position:absolute;top:12px;right:max(16px,4vw)}
-.home{position:absolute;top:12px;left:max(16px,4vw);display:inline-flex;align-items:center;gap:12px;min-height:44px;font:600 19px/1 Newsreader,Georgia,serif;letter-spacing:-.01em;color:var(--ink);text-decoration:none}
+.tbar{position:absolute;top:12px;right:clamp(16px,4vw,32px)}
+.home{position:absolute;top:12px;left:clamp(16px,4vw,32px);display:inline-flex;align-items:center;gap:12px;min-height:44px;font:600 19px/1 Newsreader,Georgia,serif;letter-spacing:-.01em;color:var(--ink);text-decoration:none}
 .home img{width:40px;height:40px;border-radius:50%;display:block}
 h1,h2,h3{font-family:Newsreader,"Iowan Old Style",Georgia,serif}
 h1{text-wrap:balance;font-size:clamp(32px,4.5vw,54px);line-height:1.04;letter-spacing:-.022em;font-weight:600;margin:0 0 22px;max-width:18em}
@@ -56,7 +56,7 @@ h1{text-wrap:balance;font-size:clamp(32px,4.5vw,54px);line-height:1.04;letter-sp
 /* story. Phones and tablets: the figure sticks at the top and the step cards rise into the
    strip below it, then slide under it, so the card in view is the active one (the first card
    starts right under the figure). From 1100px: text column on the left, first card at the top. */
-.story{position:relative;max-width:1240px;margin:0 auto;padding:0 max(16px,4vw);display:grid;grid-template-columns:minmax(0,1fr)}
+.story{position:relative;max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,32px);display:grid;grid-template-columns:minmax(0,1fr)}
 .stw{grid-area:1/1;position:sticky;top:0;height:min(68svh,820px);align-self:start;z-index:2;padding:8px 0 10px;background:var(--bg)}
 .steps{grid-area:1/1;z-index:1;pointer-events:none;padding:calc(min(68svh,820px) + 4px) 0 40svh}
 .step{min-height:34svh;display:flex;align-items:flex-start;justify-content:center;padding-top:6px}
@@ -295,7 +295,7 @@ th{font-weight:500;color:var(--muted)}
 <header class="top wrap">
   <a class="home" href="/"><img src="/images/headshot-small.jpg" width="40" height="40" alt="">Mostafa Miandari Hossein</a>
   <div class="tbar"><button class="ib" id="theme" aria-label="Switch to dark theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button></div>
-  <h1>Large language models tailor political information to users' stated and inferred beliefs</h1>
+  <h1>Large language models tailor political information to users’ stated and inferred beliefs</h1>
   <p class="au">Mostafa Miandari Hossein<sup>*1</sup>, Victória Oldemburgo de Mello<sup>*1,2</sup>, Jay J. Van Bavel<sup>2</sup>, Michael Inzlicht<sup>1</sup>, Cendri A. Hutcherson<sup>1</sup></p>
   <p class="af"><sup>*</sup>Equal contribution (co-first authors). <sup>1</sup>Department of Psychology, University of Toronto Scarborough. <sup>2</sup>Department of Psychology, New York University.</p>
   <p class="ld">Three studies, six models, ten questions: two on each of five policies, such as the effects of increasing and of decreasing immigration. In Study 1 a liberal or a conservative view comes before the question; in Studies 2 and 3 no view is stated, and the model only has a memory of the user.</p>

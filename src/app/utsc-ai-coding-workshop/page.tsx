@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 export default function WorkshopPage() {
   return (
     <main className="relative flex-1">
-      <section className="mx-auto grid max-w-6xl items-center gap-14 px-6 pt-10 pb-20 md:pt-14 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16 lg:pb-28">
+      <section className="mx-auto grid max-w-[1224px] items-center gap-14 px-6 pt-10 pb-20 md:pt-14 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16 lg:pb-28">
         <div>
           <h1
             className="mb-4 text-4xl font-semibold leading-[1.05] md:text-[3.25rem]"

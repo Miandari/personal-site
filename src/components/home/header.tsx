@@ -35,7 +35,7 @@ export function Header() {
         const link = links[index];
         setDotX(link.offsetLeft + link.offsetWidth / 2 - 4);
         // On phones the menu scrolls sideways; keep the current item in view.
-        if (index !== last) nav.current!.scrollLeft = link.offsetLeft - 90;
+        if (index !== last) nav.current!.scrollLeft = link.offsetLeft - 106;
       }
       last = index;
       setCurrent(index);

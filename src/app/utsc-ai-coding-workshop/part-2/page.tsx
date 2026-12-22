@@ -29,7 +29,7 @@ const steps = [
 export default function TalkingToAgentsPage() {
   return (
     <main className="relative flex-1">
-      <section className="mx-auto max-w-6xl px-6 pt-8 pb-20 md:pt-10 lg:pb-28">
+      <section className="mx-auto max-w-[1224px] px-6 pt-8 pb-20 md:pt-10 lg:pb-28">
         <div className="max-w-4xl">
           <Link
             href={`/${WORKSHOP.slug}`}

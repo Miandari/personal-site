@@ -14,7 +14,7 @@ const entries: Update[] = [
     date: "2026-12-17",
     title: "New preprint on how LLMs tailor political information",
     description:
-      "Six LLMs gave different answers to the same policy questions depending on the user's political views, whether stated or inferred.",
+      "Six LLMs gave different answers to the same policy questions depending on the user’s political views, whether stated or inferred.",
     links: [
       { label: "Paper", href: "https://arxiv.org/abs/2612.29217" },
       { label: "Summary page", href: "/claim_tailoring" },

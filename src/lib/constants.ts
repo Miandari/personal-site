@@ -33,7 +33,7 @@ export const NAV_ITEMS = [
 export const HERO_CONTENT = {
   paragraphs: [
     "I study how the medium shapes interaction. People post on social media, ask LLMs questions, and work in groups with rules. Each of these settings can change what they say, what they learn, and whether they cooperate, even when the people are the same. I want to know which parts of a medium make the difference, and use that to design better ones.",
-    "I'm part researcher, part engineer, so I also build things: an LLM interviewer for qualitative research, a searchable knowledge base, and a social app for accountability. In industry, I analyzed behavior across 40M users at Cafe Bazaar.",
+    "I’m part researcher, part engineer, so I also build things: an LLM interviewer for qualitative research, a searchable knowledge base, and a social app for accountability. In industry, I analyzed behavior across 40M users at Cafe Bazaar.",
   ],
 };
 
@@ -97,7 +97,7 @@ export const RESEARCH: Project[] = [
     authors:
       "Mostafa Miandari Hossein, Cendri A. Hutcherson",
     description:
-      "Do people sound the same about politics on every platform? Across 241,127 posts on the same 20 topics, anger was the most common emotion on X and Bluesky, and happiness was on Instagram. To check that this wasn't just different people, we compared the same 602 accounts on X and Instagram. Anger made up 46% of their emotional posts on X and 35% on Instagram. Two behaviors explained most of the gap: people posted more about their own lives on Instagram, and quoted other people more on X.",
+      "Do people sound the same about politics on every platform? Across 241,127 posts on the same 20 topics, anger was the most common emotion on X and Bluesky, and happiness was on Instagram. To check that this wasn’t just different people, we compared the same 602 accounts on X and Instagram. Anger made up 46% of their emotional posts on X and 35% on Instagram. Two behaviors explained most of the gap: people posted more about their own lives on Instagram, and quoted other people more on X.",
     tags: ["Social Media", "Emotion", "NLP"],
     links: [
       { label: "Paper", href: "https://doi.org/10.31234/fku7m" },
@@ -112,7 +112,7 @@ export const RESEARCH: Project[] = [
     medium: "game",
     status: "Multiplayer experiment",
     description:
-      "What does it take for a group to look after something it shares? Players eat fruit from a field, but the fruit only grows back if someone leaves to clean the river. In one version, players who don't eat enough are out of the game, so helping the group comes at a real cost. We change the conditions, like letting players talk before they start, and see whether the group holds together.",
+      "What does it take for a group to look after something it shares? Players eat fruit from a field, but the fruit only grows back if someone leaves to clean the river. In one version, players who don’t eat enough are out of the game, so helping the group comes at a real cost. We change the conditions, like letting players talk before they start, and see whether the group holds together.",
     note: "Based on Clean Up, a game first used to study cooperation between AI agents.",
     tags: ["Cooperation", "Social Dilemmas"],
   },
@@ -122,7 +122,7 @@ export const RESEARCH: Project[] = [
     medium: "social",
     status: "In progress",
     description:
-      "When something happens, what do you hear about it on each platform? This project compares the information each one surfaces, not just whether it's true.",
+      "When something happens, what do you hear about it on each platform? This project compares the information each one surfaces, not just whether it’s true.",
     tags: ["Social Media", "Information"],
   },
   {
@@ -131,7 +131,7 @@ export const RESEARCH: Project[] = [
     medium: "llm",
     status: "Ongoing",
     description:
-      "The goal is small models for psychology research that are cheap, reliable, and able to run privately. The first one is open: a 400M-parameter model, trained on an LLM's labels, that checks whether a text states a given claim. We used it in the paper on how LLMs tailor political information.",
+      "The goal is small models for psychology research that are cheap, reliable, and able to run privately. The first one is open: a 400M-parameter model, trained on an LLM’s labels, that checks whether a text states a given claim. We used it in the paper on how LLMs tailor political information.",
     tags: ["Distillation", "Open Models", "Text Classification"],
     links: [
       { label: "Model", href: "https://huggingface.co/MostafaMiandari/claim-presence-ettin-400m" },
@@ -145,7 +145,7 @@ export const PROJECTS: Project[] = [
     id: "knowledge-base",
     title: "Personal Knowledge Base",
     description:
-      "I love learning, but there's always too much to learn and it's too easy to forget. This is a personal wiki that grows from what I read and save. It connects to an LLM through an MCP server, so I can ask it questions and add to it as I talk. The pages are plain markdown files on my own computer. I also use Scout, a private agent that summarizes papers, repos, and talks based on my interests and what I already know.",
+      "I love learning, but there’s always too much to learn and it’s too easy to forget. This is a personal wiki that grows from what I read and save. It connects to an LLM through an MCP server, so I can ask it questions and add to it as I talk. The pages are plain markdown files on my own computer. I also use Scout, a private agent that summarizes papers, repos, and talks based on my interests and what I already know.",
     tags: ["MCP", "Hybrid Search", "Python"],
     links: [
       { label: "GitHub", href: "https://github.com/Miandari/personal-knowledge-base-mcp" },
@@ -155,7 +155,7 @@ export const PROJECTS: Project[] = [
     id: "gritful",
     title: "Gritful",
     description:
-      "Most habit apps are solo tools, and motivation fades when no one's watching. Gritful is a social app for any goal: track anything you want, compete with friends, and stay accountable by sharing your progress. The scoring rewards progress, so you're competing to improve, not to be perfect.",
+      "Most habit apps are solo tools, and motivation fades when no one’s watching. Gritful is a social app for any goal: track anything you want, compete with friends, and stay accountable by sharing your progress. The scoring rewards progress, so you’re competing to improve, not to be perfect.",
     tags: ["Next.js", "Supabase", "Full-Stack", "Product"],
     links: [
       { label: "Live site", href: "https://gritful.app" },
@@ -177,14 +177,14 @@ export const PROJECTS: Project[] = [
 export const EXPERIENCE_CONTENT = {
   subtitle: "Product analytics, people analytics, data science",
   paragraphs: [
-    "I have over five years of industry experience in product analytics, people analytics, and data science. At Cafe Bazaar, a large app marketplace, I analyzed the behavior of 40 million users, designing A/B experiments and building predictive models to understand how people use products. I've also modeled team dynamics and performance in HR analytics, built recommendation systems, and developed NLP pipelines for market intelligence. These roles shaped how I think about interaction, both between people and between people and systems.",
+    "I have over five years of industry experience in product analytics, people analytics, and data science. At Cafe Bazaar, a large app marketplace, I analyzed the behavior of 40 million users, designing A/B experiments and building predictive models to understand how people use products. I’ve also modeled team dynamics and performance in HR analytics, built recommendation systems, and developed NLP pipelines for market intelligence. These roles shaped how I think about interaction, both between people and between people and systems.",
   ],
 };
 
 export const EDUCATION_CONTENT = {
   subtitle: "PhD Candidate, University of Toronto",
   paragraphs: [
-    "I'm finishing my PhD in psychology in the Decision Neuroscience Lab at the University of Toronto, advised by Cendri Hutcherson. In both my MSc and my PhD, I have studied human behavior and interaction with computational methods like reinforcement learning, NLP, and LLMs.",
+    "I’m finishing my PhD in psychology in the Decision Neuroscience Lab at the University of Toronto, advised by Cendri Hutcherson. In both my MSc and my PhD, I have studied human behavior and interaction with computational methods like reinforcement learning, NLP, and LLMs.",
     "My coursework and teaching cover two sides: machine learning, reinforcement learning, algorithms, and statistical inference on one, and cognitive science, human-computer interaction, and visual neuroscience on the other.",
   ],
 };
