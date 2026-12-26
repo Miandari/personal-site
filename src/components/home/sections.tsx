@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Morse } from "@/components/common/morse";
 import { SmartLink } from "@/components/common/smart-link";
 import { SocialLinks } from "@/components/common/social-links";
 import {
@@ -209,11 +210,14 @@ export function Contact() {
     <footer id="contact">
       <div className="in">
         <div className="duo" aria-hidden="true">
-          <i />
-          <hr />
           <Image src={SITE_CONFIG.headshotPath} alt="" width={104} height={104} />
-          <span>You</span>
+          <div className="wire">
+            <Morse text="hello" className="sent" />
+            <Morse text="hey" className="answer" />
+          </div>
+          <i />
           <span>Me</span>
+          <span>You</span>
         </div>
         <h2>Get in Touch</h2>
         <p className="p">{CONTACT_CONTENT}</p>

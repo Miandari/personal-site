@@ -1,3 +1,4 @@
+import { MessageLine } from "@/components/common/morse";
 import { Header } from "@/components/home/header";
 import { Hero } from "@/components/home/hero";
 import { Background, Contact, Projects, Research, Updates } from "@/components/home/sections";
@@ -9,9 +10,13 @@ export default function Home() {
       <Header />
       <main>
         <Hero />
+        <MessageLine text="Updates" />
         <Updates />
+        <MessageLine text="Research" />
         <Research />
+        <MessageLine text="Projects" />
         <Projects />
+        <MessageLine text="Experience" />
         <Background />
       </main>
       <Contact />

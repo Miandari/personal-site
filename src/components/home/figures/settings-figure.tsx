@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, useSyncExternalStore } from "react";
+import { BAR, morseBars } from "@/components/common/morse";
 import { SETTINGS } from "@/lib/constants";
 import type { Medium } from "@/types";
 import { MediumGlyph } from "../medium-glyph";
@@ -79,6 +80,63 @@ function Traveller({
   );
 }
 
+// A message in Morse on its way along a path. Every bar follows the path itself, so
+// the message bends around corners. Paths start and end behind a person or a model,
+// which hides the bars as they set off and arrive.
+function Signal({
+  text,
+  path,
+  seconds,
+  delay = 0,
+  during = [0, 1],
+  size = 1,
+  className,
+}: {
+  text: string;
+  path: Point[];
+  seconds: number;
+  delay?: number;
+  // The part of each round spent travelling; the rest is spent waiting, out of sight.
+  during?: [number, number];
+  size?: number;
+  className: string;
+}) {
+  const { bars, width } = morseBars(text);
+  const length = path
+    .slice(1)
+    .reduce((sum, p, i) => sum + Math.hypot(p[0] - path[i][0], p[1] - path[i][1]), 0);
+  const speed = length / (seconds * (during[1] - during[0]));
+  const rightward = path[path.length - 1][0] > path[0][0];
+  return (
+    <g className={className}>
+      {bars.map(({ x, height }) => {
+        // Whichever way it travels, it reads from left to right.
+        const behind = ((rightward ? width - x : x) * size) / speed;
+        return (
+          <rect
+            key={x}
+            x={(-BAR * size) / 2}
+            y={(-height * size) / 2}
+            width={BAR * size}
+            height={height * size}
+          >
+            <animateMotion
+              path={`M${path.map((p) => p.join(" ")).join("L")}`}
+              dur={`${seconds}s`}
+              begin={`${(delay + behind - 2 * seconds).toFixed(3)}s`}
+              repeatCount="indefinite"
+              rotate="auto"
+              calcMode="linear"
+              keyPoints="0;0;1;1"
+              keyTimes={`0;${during[0]};${during[1]};1`}
+            />
+          </rect>
+        );
+      })}
+    </g>
+  );
+}
+
 function SocialLayer({ motion }: { motion: boolean }) {
   const path = SHARED.map((i) => SOCIAL[i]);
   return (
@@ -109,8 +167,8 @@ function SocialLayer({ motion }: { motion: boolean }) {
       ))}
       {motion && (
         <>
-          <Traveller path={path} seconds={5} />
-          <Traveller path={path} seconds={5} delay={2.5} />
+          <Signal text="hi" path={path} seconds={5} size={1.6} className="mv" />
+          <Signal text="hi" path={path} seconds={5} delay={2.5} size={1.6} className="mv" />
         </>
       )}
       <g transform="translate(300 196)">
@@ -146,6 +204,29 @@ function LlmLayer({ motion }: { motion: boolean }) {
         return (
           <g key={i}>
             <Line from={[x + 14, y]} to={[model - 13, y]} className={i ? "e" : "h"} />
+            {/* U for you, then A for the AI. */}
+            {motion && i % 3 === 0 && (
+              <>
+                <Signal
+                  text="u"
+                  path={[[x, y], [model, y]]}
+                  seconds={3}
+                  delay={i * 0.23}
+                  during={[0, 0.42]}
+                  size={1.2}
+                  className={i ? "a" : "mv"}
+                />
+                <Signal
+                  text="a"
+                  path={[[model, y], [x, y]]}
+                  seconds={3}
+                  delay={i * 0.23}
+                  during={[0.5, 0.92]}
+                  size={1.2}
+                  className={i ? "a" : "reply"}
+                />
+              </>
+            )}
             <rect className="m" x={model - 13} y={y - 13} width="26" height="26" rx="7" />
             <rect className="cd" x={x - 13} y={y - 46} width="26" height="22" rx="7" />
             <text className="q" x={x} y={y - 30}>?</text>
@@ -161,19 +242,11 @@ function LlmLayer({ motion }: { motion: boolean }) {
                 rx="2"
               />
             ))}
-            {motion && i % 3 === 0 && (
-              <Traveller
-                path={[[x + 14, y], [model - 13, y]]}
-                seconds={2.4}
-                delay={i * 0.23}
-                radius={4}
-              />
-            )}
           </g>
         );
       })}
-      <text className="y" x={LLM[0][0]} y={LLM[0][1] + 34}>You</text>
-      <text x={LLM[0][0] + 70} y={LLM[0][1] + 33}>your model</text>
+      <text className="y" x={LLM[0][0] - 6} y={LLM[0][1] + 34}>You</text>
+      <text x={LLM[0][0] + 75} y={LLM[0][1] + 33}>your model</text>
     </g>
   );
 }

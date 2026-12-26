@@ -359,6 +359,9 @@
   #fig .mv {
     fill: var(--primary);
   }
+  #fig .reply {
+    fill: var(--foreground);
+  }
   #fig .out {
     fill: var(--background);
     stroke: var(--primary);
@@ -496,8 +499,7 @@
     border: 2px solid var(--foreground);
   }
   .tl li:first-child::after {
-    background: var(--primary);
-    border-color: var(--primary);
+    background: var(--foreground);
   }
   .tl h3 {
     font-size: 22px;
@@ -591,6 +593,35 @@
     margin-top: 72px;
     padding-top: 56px;
     border-top: 1px solid var(--border);
+  }
+  /* No height of its own, so it sits exactly on the edge between two sections. */
+  .msg {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    height: 0;
+    position: relative;
+    color: var(--faint);
+  }
+  .msg i {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .msg i:last-child {
+    background: var(--primary);
+  }
+  .msg hr {
+    flex: 1;
+    height: 1px;
+    border: 0;
+    background: var(--border);
+  }
+  .msg svg {
+    flex: none;
+    margin-inline: 3px;
   }
   .theme h3 {
     display: flex;
@@ -1018,25 +1049,40 @@
   .duo span:last-child {
     grid-column: 3;
   }
-  .duo hr {
-    width: 100%;
-    border: 0;
-    height: 2px;
-    background: var(--border);
-    margin: 0;
+  /* I say hello, you say hey. Without motion, only the hello shows. */
+  .wire {
     position: relative;
-    overflow: visible;
+    height: 28px;
+    overflow: hidden;
+    mask-image: linear-gradient(to right,transparent,#000 8%,#000 92%,transparent);
   }
-  .duo hr::after {
+  .wire::before {
     content: "";
     position: absolute;
-    top: -6px;
-    left: 0;
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    background: var(--primary);
-    animation: go 4s ease-in-out infinite alternate;
+    inset: 13px 0;
+    background: var(--border);
+  }
+  .wire svg {
+    position: absolute;
+    top: 3px;
+    left: 50%;
+    width: auto;
+    height: 22px;
+    transform: translateX(-50%);
+  }
+  .wire .sent {
+    animation: sent 5.4s linear infinite;
+  }
+  .wire .answer {
+    color: var(--primary);
+    opacity: 0;
+    animation: answer 5.4s linear infinite;
+  }
+  @media(max-width:560px) {
+    .wire svg {
+      top: 6px;
+      height: 16px;
+    }
   }
   footer .p {
     margin: 12px auto 24px;
@@ -1098,9 +1144,28 @@
     transform: translateY(26px);
   }
 }
-@keyframes go {
-  to {
-    left: calc(100% - 14px);
+@keyframes sent {
+  0% {
+    left: 0;
+    transform: translateX(-100%);
+  }
+  50%,
+  100% {
+    left: 100%;
+    transform: none;
+  }
+}
+@keyframes answer {
+  0%,
+  49% {
+    left: 100%;
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    left: 0;
+    transform: translateX(-100%);
+    opacity: 1;
   }
 }
 
