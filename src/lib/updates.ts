@@ -11,6 +11,16 @@ import type { Update } from "@/types";
 //   },
 const entries: Update[] = [
   {
+    date: "2026-12-26",
+    title: "Clean Up is playable in the browser",
+    description:
+      "Play with computer players you choose, or send friends a link and play together.",
+    links: [
+      { label: "Play", href: "https://cleanup.miandari.dev" },
+      { label: "Code", href: "https://github.com/Miandari/river-commons-game" },
+    ],
+  },
+  {
     date: "2026-12-17",
     title: "New preprint on how LLMs tailor political information",
     description:
