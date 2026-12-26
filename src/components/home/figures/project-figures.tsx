@@ -105,3 +105,45 @@ export function GritfulFigure() {
     </figure>
   );
 }
+
+// Bar heights of the two stretches of speech.
+const SAID = [8, 18, 30, 16, 24, 38, 22, 12, 26, 34, 18, 10];
+const ANSWERED = [10, 24, 16, 32, 20, 12, 28, 38, 24, 14, 20, 8];
+
+export function VoiceAgentFigure() {
+  return (
+    <figure>
+      <div className="sc voice">
+        <svg
+          viewBox="0 0 400 176"
+          role="img"
+          aria-label="A person speaks to a model, and the model answers out loud"
+        >
+          <path
+            d="M44 60V46H356V60M356 116V130H44V116"
+            fill="none" stroke="var(--border)" strokeWidth="1.5"
+          />
+          {[
+            { bars: SAID, y: 46, color: "var(--primary)" },
+            { bars: ANSWERED, y: 130, color: "var(--foreground)" },
+          ].map(({ bars, y, color }) => (
+            <g key={y}>
+              <rect x="142" y={y - 22} width="116" height="44" fill="var(--card)" />
+              {bars.map((height, i) => (
+                <rect
+                  key={i}
+                  x={152 + i * 8.5} y={y - height / 2} width="3" height={height}
+                  rx="1.5" fill={color}
+                />
+              ))}
+            </g>
+          ))}
+          <circle cx="44" cy="88" r="22" fill="var(--primary)" />
+          <rect x="334" y="66" width="44" height="44" rx="8" fill="var(--foreground)" />
+          <text x="200" y="14" textAnchor="middle">you speak</text>
+          <text x="200" y="170" textAnchor="middle">it answers</text>
+        </svg>
+      </div>
+    </figure>
+  );
+}

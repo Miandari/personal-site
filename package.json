@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "cv": "cd cv && tectonic cv.tex && mv cv.pdf ../public/documents/Mostafa_Miandari_Hossein_CV.pdf"
   },
   "dependencies": {
     "@radix-ui/react-separator": "^1.1.8",

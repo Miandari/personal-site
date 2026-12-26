@@ -16,7 +16,12 @@ import type { LabelledLink, Project } from "@/types";
 import { CleanUpFigure } from "./figures/clean-up-figure";
 import { FingerprintsFigure } from "./figures/fingerprints-figure";
 import { LeanFigure } from "./figures/lean-figure";
-import { GritfulFigure, InterviewerFigure, KnowledgeBaseFigure } from "./figures/project-figures";
+import {
+  GritfulFigure,
+  InterviewerFigure,
+  KnowledgeBaseFigure,
+  VoiceAgentFigure,
+} from "./figures/project-figures";
 import { MediumTag } from "./medium-glyph";
 
 const HOMEPAGE_UPDATES = 4;
@@ -29,6 +34,7 @@ const FIGURES: Record<string, React.ComponentType> = {
   "knowledge-base": KnowledgeBaseFigure,
   gritful: GritfulFigure,
   interviewer: InterviewerFigure,
+  "voice-agent": VoiceAgentFigure,
 };
 
 function Links({ links }: { links?: LabelledLink[] }) {

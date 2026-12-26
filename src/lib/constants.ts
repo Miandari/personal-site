@@ -74,7 +74,7 @@ export const SETTINGS: {
 export const RESEARCH: Project[] = [
   {
     id: "llm-tailoring",
-    title: "How LLMs Tailor Political Information",
+    title: "Large language models tailor political information to users’ stated and inferred beliefs",
     medium: "llm",
     status: "Preprint, 2026",
     authors:
@@ -112,9 +112,12 @@ export const RESEARCH: Project[] = [
     medium: "game",
     status: "Multiplayer experiment",
     description:
-      "What does it take for a group to look after something it shares? Players eat fruit from a field, but the fruit only grows back if someone leaves to clean the river. In one version, players who don’t eat enough are out of the game, so helping the group comes at a real cost. We change the conditions, like letting players talk before they start, and see whether the group holds together.",
+      "What does it take for a group to look after something it shares? Players eat fruit from a field, but the fruit only grows back if someone leaves to clean the river. In one version, players who go 30 seconds without eating are out of the game, so helping the group comes at a real cost. After 159 groups played an earlier version, we rebuilt the game for the browser. Its rules are now settings, so we can change one, like letting players punish each other, and see whether the group holds together.",
     note: "Based on Clean Up, a game first used to study cooperation between AI agents.",
     tags: ["Cooperation", "Social Dilemmas"],
+    links: [
+      { label: "GitHub", href: "https://github.com/Miandari/river-commons-game" },
+    ],
   },
   {
     id: "information-fingerprints",
@@ -131,10 +134,11 @@ export const RESEARCH: Project[] = [
     medium: "llm",
     status: "Ongoing",
     description:
-      "The goal is small models for psychology research that are cheap, reliable, and able to run privately. The first one is open: a 400M-parameter model, trained on an LLM’s labels, that checks whether a text states a given claim. We used it in the paper on how LLMs tailor political information.",
+      "The goal is small models for psychology research that are cheap, reliable, and able to run privately. The first ones are open, and each is trained to reproduce an LLM’s labels. A 400M-parameter model checks whether a text states a given claim, and smaller classifiers label emotion, self-presentation and reactivity in posts. We used them in the two preprints above.",
     tags: ["Distillation", "Open Models", "Text Classification"],
     links: [
-      { label: "Model", href: "https://huggingface.co/MostafaMiandari/claim-presence-ettin-400m" },
+      { label: "Claim model", href: "https://huggingface.co/MostafaMiandari/claim-presence-ettin-400m" },
+      { label: "Post classifiers", href: "https://github.com/Miandari/social-media-emotional-fingerprints/tree/main/classifiers" },
       { label: "Hugging Face", href: "https://huggingface.co/MostafaMiandari" },
     ],
   },
@@ -171,6 +175,13 @@ export const PROJECTS: Project[] = [
     links: [
       { label: "GitHub", href: "https://github.com/Miandari/adaptive-qualitative-interviewer" },
     ],
+  },
+  {
+    id: "voice-agent",
+    title: "Voice Agent for Experiments",
+    description:
+      "Do people talk with an AI the way they talk with each other? To study that, participants need an AI they can speak with. This one turns what they say into text, passes it to an LLM, and says the answer out loud.",
+    tags: ["Speech-to-Text", "LLMs", "Text-to-Speech"],
   },
 ];
 

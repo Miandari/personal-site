@@ -1,0 +1,128 @@
+% !TeX program = xelatex
+% Compile with XeLaTeX (in Overleaf: Menu, Compiler, XeLaTeX).
+\documentclass{article}
+\usepackage{cvtalk}
+
+% To try another color, uncomment one line:
+% \definecolor{accent}{HTML}{356365} % green
+% \definecolor{accent}{HTML}{1F4BE8} % blue
+
+\cvname{Mostafa Miandari Hossein}
+\cvrole{PhD candidate in Psychology, University of Toronto}
+\cvemail{mostafa.miandari@mail.utoronto.ca}
+\cvphone{(+1) 437 987 8759}
+\cvsite{miandari.dev}
+\cvicons{% each one is a file in the icons folder, then its link
+  \cvicon{github}{https://github.com/Miandari}%
+  \cvicon{linkedin}{https://www.linkedin.com/in/miandari}%
+  \cvicon{scholar}{https://scholar.google.ca/citations?user=e_7TwdsAAAAJ&hl=en}%
+  \cvicon{substack}{https://substack.com/@mostafamiandari}%
+  \cvicon{huggingface}{https://huggingface.co/MostafaMiandari}%
+}
+
+\begin{document}
+\makecvheader
+
+% To add, remove or reorder sections, move the whole block.
+% The line above each section draws itself from the name.
+
+%-------------------------------------------------------------------
+\cvsection{Education}
+
+\cventry{Ph.D. in Psychology}{University of Toronto}{2020–present}
+  {Dissertation: Platform effects on emotion, information content, and norm-responsiveness in social media. Advisor: Cendri Hutcherson. GPA 4~/~4.}
+
+\cventry{M.Sc. in Electrical Engineering (Bio-Electrical Engineering)}{University of Tehran}{2015–2017}
+  {Thesis: Analysis and modeling of human interactive learning in a probabilistic Markov environment. Advisors: Majid Nili Ahmadabadi and Bahador Bahrami. GPA 3.82~/~4, ranked first.}
+
+%-------------------------------------------------------------------
+\cvsection{Publications}
+
+\cvpaper{\me{Miandari Hossein, M.*}, Oldemburgo de Mello, V.*, Van Bavel, J. J., Inzlicht, M., \& Hutcherson, C. A.}{2026}
+  {Large language models tailor political information to users’ stated and inferred beliefs.}
+  {\textit{arXiv}, 2612.29217. Preprint. *Equal contribution.}
+
+\cvpaper{\me{Miandari Hossein, M.}, \& Hutcherson, C. A.}{2026}
+  {Same voices, different emotional fingerprints: The prominence of political anger varies with platform affordances.}
+  {\textit{PsyArXiv}, 10.31234/fku7m. Preprint.}
+
+\cvpaper{Saeedpour, S., \me{Hossein, M. M.}, Deroy, O., \& Bahrami, B.}{2023}
+  {Interindividual differences in Pavlovian influence on learning are consistent.}
+  {\textit{Royal Society Open Science}, 10(9), 230447.}
+
+\cvpaper{Navidi, P., Saeedpour, S., Ershadmanesh, S., \me{Hossein, M. M.}, \& Bahrami, B.}{2023}
+  {Prosocial learning: Model-based or model-free?}
+  {\textit{PLOS ONE}, 18(6), e0287563.}
+
+\cvpaper{Ershadmanesh, S., \me{Miandari, M.}, Vahabie, A.-H., \& Nili Ahmadabadi, M.}{2019}
+  {Higher meta-cognitive ability predicts less reliance on over confident habitual learning system.}
+  {\textit{bioRxiv}, 650556. Preprint.}
+
+%-------------------------------------------------------------------
+\cvsection{Experience}
+
+\cventry{Project assistant}{Neuromatch Academy, NeuroAI course}{2025–2026}
+  {Selected as project TA (under 10\% acceptance). Mentored students across five time zones in forming research questions between neuroscience and AI.}
+
+\cventry{Data analyst}{Parametric Lab}{2023}
+  {Built an event detection pipeline for significant blockchain activity, so that users could track notable market events without monitoring raw transactions.}
+
+\cventry{Data analyst and researcher}{Cafe Bazaar, user insight and advertising}{2020–2021}
+  {Analyzed behavior in an app marketplace with 40 million users. Built segmentation models for personalization and ad targeting. Designed and ran A/B experiments on conversion.}
+
+\cventry{Human resources analyst}{Cafe Bazaar, people analytics}{2019–2020}
+  {Built predictive models of performance, retention and attrition risk, and worked with leadership on interventions.}
+
+\cventry{Data scientist}{SRC Accelerator, SYNTECH}{2017–2018}
+  {Built recommender systems and image-to-product matching for a shopping aggregator.}
+
+\cventry{Data scientist}{Farabi Brokerage Co.}{2017}
+  {Developed stock price movement models, comparing deep learning (LSTM) with regression.}
+
+%-------------------------------------------------------------------
+\cvsection{Projects}
+
+% the links in [ ] are optional: each is a file in the icons folder, then its address.
+% The globe goes to the project on miandari.dev; the part after \# is its id in src/lib/constants.ts
+\cvproject[\cvlink{huggingface}{https://huggingface.co/MostafaMiandari/claim-presence-ettin-400m}%
+           \cvlink{github}{https://github.com/Miandari/social-media-emotional-fingerprints/tree/main/classifiers}%
+           \cvlink{globe}{https://miandari.dev/\#small-open-models}]
+  {Distilled models for psychology}{Small classifiers trained to reproduce an LLM's labels. One checks whether a text states a given claim; others label emotion, self-presentation and reactivity in posts.}
+\cvproject[\cvlink{github}{https://github.com/Miandari/gritful}%
+           \cvlink{globe}{https://miandari.dev/\#gritful}]
+  {Gritful}{A social app for group challenges on any goal, with points and leaderboards. Live at \href{https://gritful.app}{gritful.app}. Next.js and Supabase.}
+\cvproject[\cvlink{github}{https://github.com/Miandari/personal-knowledge-base-mcp}%
+           \cvlink{globe}{https://miandari.dev/\#knowledge-base}]
+  {Personal knowledge base}{An open-source wiki that grows through conversations with an LLM. Markdown, MCP server, hybrid search.}
+\cvproject[\cvlink{globe}{https://miandari.dev/\#voice-agent}]
+  {Voice agent for experiments}{An AI conversation partner for a study comparing how people talk with AI and with humans. Speech-to-text, LLM and text-to-speech.}
+\cvproject[\cvlink{github}{https://github.com/Miandari/river-commons-game}%
+           \cvlink{globe}{https://miandari.dev/\#clean-up-game}]
+  {River commons}{A browser game for studying how groups keep a shared resource alive. 159 groups played the earlier Unity version. TypeScript and React.}
+
+%-------------------------------------------------------------------
+\cvsection{Skills}
+
+\cvskill{LLMs and NLP}{model distillation, fine-tuning, \mbox{LLM-as-judge} evaluation, hybrid search, MCP, LangGraph, voice agents}
+\cvskill{Machine learning}{PyTorch, Hugging Face Transformers, \mbox{scikit-learn}, XGBoost, reinforcement learning, clustering}
+\cvskill{Statistics}{\mbox{mixed-effects} models, Bayesian inference, bootstrapping, \mbox{prediction-powered} inference, A/B testing}
+\cvskill{Programming}{Python, R, SQL, MATLAB, TypeScript (React, Next.js)}
+\cvskill{Infrastructure}{FastAPI, Supabase, Docker, Git}
+
+%-------------------------------------------------------------------
+\cvsection{Teaching}
+
+\cvskill{Instructor}{\href{https://miandari.dev/utsc-ai-coding-workshop}{coding agents for research}, R for cognitive science, logic circuits}
+\cvskill{TA and head TA}{statistics, machine learning, cognitive neuroscience, decision making}
+
+%-------------------------------------------------------------------
+\cvsection{Honors}
+
+\cvhonor{2026}{AI for Truth-Seeking Grant, Cosmos Institute}
+\cvhonor{2020}{Burton Graduate Scholarship, Doctoral Recruitment Award, and Graduate Scholarship for international doctoral students, University of Toronto}
+\cvhonor{2019}{Graduate Scholarship for international students, Dartmouth College}
+\cvhonor{2018}{Member, Iran’s National Elites Foundation}
+\cvhonor{2017}{Ranked first among bio-electrical engineering M.Sc. students, University of Tehran}
+\cvhonor{2014}{Ranked 98th of more than 30,000 in the nationwide M.Sc. entrance exam}
+
+\end{document}

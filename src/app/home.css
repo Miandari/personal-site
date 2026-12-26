@@ -754,6 +754,9 @@
     max-width: 300px;
     margin: auto;
   }
+  .voice svg {
+    max-width: 420px;
+  }
   .sc svg text {
     font: 500 14px var(--font-plex-sans), system-ui, sans-serif;
     fill: var(--muted-foreground);
@@ -856,6 +859,9 @@
     .sp {
       grid-template-columns: minmax(0,1fr);
       gap: 20px;
+    }
+    .voice svg text {
+      font-size: 17px;
     }
     .side {
       border-left: 0;
