@@ -147,3 +147,38 @@ export function VoiceAgentFigure() {
     </figure>
   );
 }
+
+const CLAIMS = [
+  { claim: "The library opens in May.", stated: true },
+  { claim: "It is open late on weekdays.", stated: true },
+  { claim: "Entry is free.", stated: false },
+];
+
+export function SmallModelsFigure() {
+  return (
+    <figure>
+      <div className="sc sp">
+        <div>
+          <h4 className="lbh">Text</h4>
+          <p>
+            The new library opens in May. On weekdays it will stay open until ten at night, so people
+            can come after work.
+          </p>
+        </div>
+        <div className="side">
+          <h4>Does it say this?</h4>
+          <ul>
+            {CLAIMS.map(({ claim, stated }) => (
+              <li key={claim} className={stated ? "ok" : undefined}>
+                <span>
+                  {claim} <b>{stated ? "Yes" : "No"}</b>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <figcaption className="cap">What the claim model does. Example written for this page.</figcaption>
+    </figure>
+  );
+}

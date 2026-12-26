@@ -1,4 +1,4 @@
-import type { LabelledLink, Medium, Project } from "@/types";
+import type { LabelledLink, Medium, Project, ResearchTheme } from "@/types";
 
 export const SITE_CONFIG = {
   name: "Mostafa Miandari Hossein",
@@ -33,7 +33,7 @@ export const NAV_ITEMS = [
 export const HERO_CONTENT = {
   paragraphs: [
     "I study how the medium shapes interaction. People post on social media, ask LLMs questions, and work in groups with rules. Each of these settings can change what they say, what they learn, and whether they cooperate, even when the people are the same. I want to know which parts of a medium make the difference, and use that to design better ones.",
-    "I’m part researcher, part engineer, so I also build things: an LLM interviewer for qualitative research, a searchable knowledge base, and a social app for accountability. In industry, I analyzed behavior across 40M users at Cafe Bazaar.",
+    "I’m part researcher, part engineer, so I also build the tools my research needs: small open models for psychology, a multiplayer game for studying cooperation, and a voice agent for experiments. In industry, I analyzed behavior across 40M users at Cafe Bazaar.",
   ],
 };
 
@@ -49,102 +49,118 @@ export const SETTINGS: {
     medium: "social",
     label: "Social media",
     title: "How platforms shape what people say",
-    text: "On social media, people talk in front of an audience. I study how features like replies, quotes and feeds change the emotion and the information in what they post.",
+    text: "You speak in front of an audience. Replies, quotes and feeds decide who hears you, and how.",
     links: [
       { label: "Emotional Fingerprints", href: "#emotional-fingerprints" },
-      { label: "Information Fingerprints", href: "#information-fingerprints" },
     ],
   },
   {
     medium: "llm",
     label: "LLMs",
     title: "How LLMs shape what people learn",
-    text: "More and more, people get information by asking a model, one on one. I study how the answer changes with who is asking, and what that means when no one else sees it.",
+    text: "One on one with a model, the answer changes with who is asking.",
     links: [{ label: "How LLMs Tailor Political Information", href: "#llm-tailoring" }],
   },
   {
     medium: "game",
     label: "Games",
     title: "How rules shape whether groups cooperate",
-    text: "In a game, everyone shares the same rules and the same outcome. I want to find out which rules, like talking first or penalties for free riders, keep a group working together.",
+    text: "With shared rules and a shared outcome, a group has to find a way to keep going.",
     links: [{ label: "The Clean-Up Game", href: "#clean-up-game" }],
   },
 ];
 
-export const RESEARCH: Project[] = [
+export const RESEARCH_INTRO = {
+  lead: "Interaction is how we make sense of the world. When the medium changes, so does the interaction.",
+  paragraphs: [
+    "Every medium makes some things easy and others hard. Over time, that creates its own dynamics: what people share, how they treat each other, and what starts to feel normal. I want to understand how design, behavior, and culture work together to create those dynamics, and how we might design better ways to interact.",
+    "I explore these questions in three settings.",
+  ],
+};
+
+// To add a paper to a theme, add it to works and give it a figure in sections.tsx. With two or
+// more, buttons appear above the panel to switch between them.
+export const RESEARCH: ResearchTheme[] = [
   {
-    id: "llm-tailoring",
-    title: "Large language models tailor political information to users’ stated and inferred beliefs",
+    id: "social-media",
+    medium: "social",
+    title: "Social media",
+    text: "The same person can be remarkably different on two platforms. What is it about each platform that brings out different sides of us? I study how the design of social media shapes the emotions people express, the information that spreads, and how groups come to see one another.",
+    works: [
+      {
+        id: "emotional-fingerprints",
+        short: "Emotional fingerprints",
+        title: "Same voices, different emotional fingerprints: The prominence of political anger varies with platform affordances",
+        status: "Sample study · Preprint, 2026",
+        authors: "Mostafa Miandari Hossein, Cendri A. Hutcherson",
+        description:
+          "On average, the same accounts were angrier on X and happier on Instagram. Much of the difference went with what people do on each platform: posting about their own lives on Instagram, and quoting others on X.",
+        links: [
+          { label: "Paper", href: "https://doi.org/10.31234/fku7m" },
+          { label: "Summary page", href: "/emotional_fingerprints" },
+          { label: "Code and classifiers", href: "https://github.com/Miandari/social-media-emotional-fingerprints" },
+          { label: "Blog post", href: "https://mostafamiandari.substack.com/p/are-we-doomed-to-rage" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "conversations-with-ai",
     medium: "llm",
-    status: "Preprint, 2026",
-    authors:
-      "Mostafa Miandari Hossein*, Victória Oldemburgo de Mello*, Jay J. Van Bavel, Michael Inzlicht, Cendri A. Hutcherson (*equal contribution)",
-    description:
-      "Do LLMs give people with different politics different facts, or only a different tone? We asked six models ten questions on five policies. When the user first stated a liberal or conservative view, the balance of liberal and conservative claims in the answers moved by 37 percentage points. Switching to another model moved it by 13.8. It also happened when the model only had a memory of the user that did not mention political affiliation: answers to liberals and conservatives still differed by 7.9 points.",
-    tags: ["LLMs", "Political Information", "Personalization"],
-    links: [
-      { label: "Paper", href: "https://arxiv.org/abs/2612.29217" },
-      { label: "Summary page", href: "/claim_tailoring" },
-      { label: "Code", href: "https://github.com/Miandari/llm-claim-tailoring" },
-      { label: "Data", href: "https://huggingface.co/datasets/MostafaMiandari/llm-claim-tailoring-data" },
+    title: "Conversations with AI",
+    text: "AI is a new medium of interaction. For most of history, we relied on each other to learn about the world and to express what we feel. Now AI is part of that exchange, and the dynamics it creates will be consequential. I study how it shapes the information we get, the way we express ourselves, and how we relate to other people.",
+    works: [
+      {
+        id: "llm-tailoring",
+        short: "Tailored information",
+        title: "Large language models tailor political information to users’ stated and inferred beliefs",
+        status: "Sample study · Preprint, 2026",
+        authors:
+          "Mostafa Miandari Hossein*, Victória Oldemburgo de Mello*, Jay J. Van Bavel, Michael Inzlicht, Cendri A. Hutcherson (*equal contribution)",
+        description:
+          "When a user states a political view, the facts a model gives shift toward it. A smaller shift appears even when the model only has a memory of the user that says nothing about political affiliation.",
+        links: [
+          { label: "Paper", href: "https://arxiv.org/abs/2612.29217" },
+          { label: "Summary page", href: "/claim_tailoring" },
+          { label: "Code", href: "https://github.com/Miandari/llm-claim-tailoring" },
+          { label: "Data", href: "https://huggingface.co/datasets/MostafaMiandari/llm-claim-tailoring-data" },
+        ],
+      },
     ],
   },
   {
-    id: "emotional-fingerprints",
-    title: "Same voices, different emotional fingerprints: The prominence of political anger varies with platform affordances",
-    medium: "social",
-    status: "Preprint, 2026",
-    authors:
-      "Mostafa Miandari Hossein, Cendri A. Hutcherson",
-    description:
-      "Do people sound the same about politics on every platform? Across 241,127 posts on the same 20 topics, anger was the most common emotion on X and Bluesky, and happiness was on Instagram. To check that this wasn’t just different people, we compared the same 602 accounts on X and Instagram. Anger made up 46% of their emotional posts on X and 35% on Instagram. Two behaviors explained most of the gap: people posted more about their own lives on Instagram, and quoted other people more on X.",
-    tags: ["Social Media", "Emotion", "NLP"],
-    links: [
-      { label: "Paper", href: "https://doi.org/10.31234/fku7m" },
-      { label: "Summary page", href: "/emotional_fingerprints" },
-      { label: "Code and classifiers", href: "https://github.com/Miandari/social-media-emotional-fingerprints" },
-      { label: "Blog post", href: "https://mostafamiandari.substack.com/p/are-we-doomed-to-rage" },
-    ],
-  },
-  {
-    id: "clean-up-game",
-    title: "The Clean-Up Game",
+    id: "games",
     medium: "game",
-    status: "Multiplayer experiment",
-    description:
-      "What does it take for a group to look after something it shares? Players eat fruit from a field, but the fruit only grows back if someone leaves to clean the river. In one version, players who go 30 seconds without eating are out of the game, so helping the group comes at a real cost. After 159 groups played an earlier version, we rebuilt the game for the browser. Its rules are now settings, so we can change one, like letting players punish each other, and see whether the group holds together.",
-    note: "Based on Clean Up, a game first used to study cooperation between AI agents.",
-    tags: ["Cooperation", "Social Dilemmas"],
-    links: [
-      { label: "GitHub", href: "https://github.com/Miandari/river-commons-game" },
+    title: "Games and cooperation",
+    text: "Games let us change the rules of interaction, one at a time. I want to understand what makes cooperation sustainable, when it breaks down, and whether competition itself can help keep it going.",
+    works: [
+      {
+        id: "clean-up-game",
+        short: "The Clean-Up Game",
+        title: "The Clean-Up Game",
+        status: "Multiplayer experiment",
+        description:
+          "Players eat fruit from a field, but the fruit only grows back if someone leaves to clean the river. 159 groups played an earlier version. The new one runs in the browser, and its rules are settings, such as whether players can run out of health or punish each other.",
+        note: "Based on Clean Up, a game first used to study cooperation between AI agents.",
+        links: [{ label: "GitHub", href: "https://github.com/Miandari/river-commons-game" }],
+      },
     ],
   },
-  {
-    id: "information-fingerprints",
-    title: "Information Fingerprints",
-    medium: "social",
-    status: "In progress",
-    description:
-      "When something happens, what do you hear about it on each platform? This project compares the information each one surfaces, not just whether it’s true.",
-    tags: ["Social Media", "Information"],
-  },
+];
+
+export const PROJECTS: Project[] = [
   {
     id: "small-open-models",
-    title: "Small Open Models for Psychology",
-    medium: "llm",
-    status: "Ongoing",
+    title: "Distilled Models for Psychology",
     description:
-      "The goal is small models for psychology research that are cheap, reliable, and able to run privately. The first ones are open, and each is trained to reproduce an LLM’s labels. A 400M-parameter model checks whether a text states a given claim, and smaller classifiers label emotion, self-presentation and reactivity in posts. We used them in the two preprints above.",
-    tags: ["Distillation", "Open Models", "Text Classification"],
+      "The goal is small models for psychology research that are cheap, reliable, and able to run privately. The first ones are open, and each is trained to reproduce an LLM’s labels. A 400M-parameter model checks whether a text states a given claim, and smaller classifiers label emotion, self-presentation and reactivity in posts. We used them in both preprints above.",
+    tags: ["Distillation", "Text Classification", "Open Models"],
     links: [
       { label: "Claim model", href: "https://huggingface.co/MostafaMiandari/claim-presence-ettin-400m" },
       { label: "Post classifiers", href: "https://github.com/Miandari/social-media-emotional-fingerprints/tree/main/classifiers" },
       { label: "Hugging Face", href: "https://huggingface.co/MostafaMiandari" },
     ],
   },
-];
-
-export const PROJECTS: Project[] = [
   {
     id: "knowledge-base",
     title: "Personal Knowledge Base",
@@ -180,7 +196,7 @@ export const PROJECTS: Project[] = [
     id: "voice-agent",
     title: "Voice Agent for Experiments",
     description:
-      "Do people talk with an AI the way they talk with each other? To study that, participants need an AI they can speak with. This one turns what they say into text, passes it to an LLM, and says the answer out loud.",
+      "A voice agent and the website it runs on, which I designed for a collaboration. People in the study talk with it out loud. It turns what they say into text, passes it to an LLM, and speaks the answer.",
     tags: ["Speech-to-Text", "LLMs", "Text-to-Speech"],
   },
 ];

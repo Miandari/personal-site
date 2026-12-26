@@ -1,11 +1,5 @@
 import type { Medium } from "@/types";
 
-export const MEDIUM_LABEL: Record<Medium, string> = {
-  social: "Social media",
-  llm: "LLMs",
-  game: "Games",
-};
-
 const social = [[6, 15], [13, 6], [24, 5], [25, 16], [15, 17]];
 const game = [[15, 2.7], [23.5, 8.5], [20.5, 18.3], [9.5, 18.3], [6.5, 8.5]];
 
@@ -43,14 +37,5 @@ export function MediumGlyph({ medium }: { medium: Medium }) {
         </>
       )}
     </svg>
-  );
-}
-
-export function MediumTag({ medium }: { medium: Medium }) {
-  return (
-    <p className="tag">
-      <MediumGlyph medium={medium} />
-      {MEDIUM_LABEL[medium]}
-    </p>
   );
 }

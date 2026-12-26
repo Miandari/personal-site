@@ -8,11 +8,12 @@ import {
   EXPERIENCE_CONTENT,
   PROJECTS,
   RESEARCH,
+  RESEARCH_INTRO,
   SITE_CONFIG,
   SOCIAL_LINKS,
 } from "@/lib/constants";
 import { formatDate, UPDATES } from "@/lib/updates";
-import type { LabelledLink, Project } from "@/types";
+import type { LabelledLink, Work } from "@/types";
 import { CleanUpFigure } from "./figures/clean-up-figure";
 import { FingerprintsFigure } from "./figures/fingerprints-figure";
 import { LeanFigure } from "./figures/lean-figure";
@@ -20,13 +21,14 @@ import {
   GritfulFigure,
   InterviewerFigure,
   KnowledgeBaseFigure,
+  SmallModelsFigure,
   VoiceAgentFigure,
 } from "./figures/project-figures";
-import { MediumTag } from "./medium-glyph";
+import { MediumGlyph } from "./medium-glyph";
+import { WorkPanels } from "./work-panels";
 
 const HOMEPAGE_UPDATES = 4;
 
-// Research with a figure gets a full row; the rest sit side by side below.
 const FIGURES: Record<string, React.ComponentType> = {
   "llm-tailoring": LeanFigure,
   "emotional-fingerprints": FingerprintsFigure,
@@ -35,6 +37,7 @@ const FIGURES: Record<string, React.ComponentType> = {
   gritful: GritfulFigure,
   interviewer: InterviewerFigure,
   "voice-agent": VoiceAgentFigure,
+  "small-open-models": SmallModelsFigure,
 };
 
 function Links({ links }: { links?: LabelledLink[] }) {
@@ -88,17 +91,18 @@ function Authors({ authors }: { authors: string }) {
   );
 }
 
-function ResearchText({ item }: { item: Project }) {
+function Study({ work }: { work: Work }) {
+  const Figure = FIGURES[work.id];
   return (
-    <>
-      {item.medium && <MediumTag medium={item.medium} />}
-      <h3>{item.title}</h3>
-      {item.status && <p className="mono">{item.status}</p>}
-      <p className="d">{item.description}</p>
-      {item.authors && <Authors authors={item.authors} />}
-      {item.note && <p className="au">{item.note}</p>}
-      <Links links={item.links} />
-    </>
+    <article className="study it" id={work.id}>
+      {Figure && <Figure />}
+      <h4>{work.title}</h4>
+      <p className="mono">{work.status}</p>
+      <p className="d">{work.description}</p>
+      {work.authors && <Authors authors={work.authors} />}
+      {work.note && <p className="au">{work.note}</p>}
+      <Links links={work.links} />
+    </article>
   );
 }
 
@@ -106,24 +110,30 @@ export function Research() {
   return (
     <section className="in work" id="research">
       <h2>Research</h2>
-      {RESEARCH.filter(({ id }) => id in FIGURES).map((item) => {
-        const Figure = FIGURES[item.id];
-        return (
-          <article className="row it" id={item.id} key={item.id}>
-            <div>
-              <ResearchText item={item} />
-            </div>
-            <Figure />
-          </article>
-        );
-      })}
-      <div className="two">
-        {RESEARCH.filter(({ id }) => !(id in FIGURES)).map((item) => (
-          <article className="it" id={item.id} key={item.id}>
-            <ResearchText item={item} />
-          </article>
-        ))}
+      <div className="pair intro">
+        <p className="lead">{RESEARCH_INTRO.lead}</p>
+        <div>
+          {RESEARCH_INTRO.paragraphs.map((text) => (
+            <p key={text}>{text}</p>
+          ))}
+        </div>
       </div>
+      {RESEARCH.map(({ id, medium, title, text, works }) => (
+        <section className="pair theme" id={id} key={id}>
+          <div className="goal">
+            <h3>
+              <MediumGlyph medium={medium} />
+              {title}
+            </h3>
+            <p>{text}</p>
+          </div>
+          <WorkPanels works={works.map(({ id, short }) => ({ id, short }))}>
+            {works.map((work) => (
+              <Study key={work.id} work={work} />
+            ))}
+          </WorkPanels>
+        </section>
+      ))}
     </section>
   );
 }
