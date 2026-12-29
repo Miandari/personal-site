@@ -142,10 +142,7 @@ export const RESEARCH: ResearchTheme[] = [
         description:
           "Players eat fruit from a field, but the fruit only grows back if someone leaves to clean the river. 159 groups played an earlier version. The new one runs in the browser, and its rules are settings, such as whether players can run out of health or punish each other.",
         note: "Based on Clean Up, a game first used to study cooperation between AI agents.",
-        links: [
-          { label: "Play in your browser", href: "https://cleanup.miandari.dev" },
-          { label: "GitHub", href: "https://github.com/Miandari/river-commons-game" },
-        ],
+        links: [{ label: "Play in your browser", href: "https://cleanup.miandari.dev" }],
       },
     ],
   },
